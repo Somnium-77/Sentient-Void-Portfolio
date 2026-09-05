@@ -3,11 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="/support.js"></script>
-</head>
-<body>
-<x-dc>
-<helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
 <style>
@@ -55,7 +50,8 @@
     .two-col { flex-direction:column !important; }
   }
 </style>
-</helmet>
+</head>
+<body>
 
 <div id="page-wipe" style="position:fixed;inset:0;z-index:9999;background:#050508;transform:translateX(100%);pointer-events:none;transition:transform 0.42s cubic-bezier(0.76,0,0.24,1);"></div>
 <div id="read-progress"></div>
@@ -361,10 +357,8 @@
     <a href="https://www.linkedin.com/in/shivam-gairola" target="_blank" style="font-family:'Syne',sans-serif;font-size:13px;color:rgba(237,237,240,.3);text-decoration:none;letter-spacing:.08em;transition:color .2s;" onmouseenter="this.style.color='#2dd4bf'" onmouseleave="this.style.color='rgba(237,237,240,.3)'">LinkedIn</a>
   </div>
 </footer>
-</x-dc>
-<script type="text/x-dc" data-dc-script>
-class Component extends DCLogic {
-  componentDidMount() {
+<script>
+document.addEventListener('DOMContentLoaded', () => {
     // Reading progress
     const prog = document.getElementById('read-progress');
     if (prog) window.addEventListener('scroll', () => {
@@ -414,9 +408,7 @@ class Component extends DCLogic {
     if(mobBd) mobBd.addEventListener('click', closeM);
     document.querySelectorAll('.mob-link').forEach(l=>l.addEventListener('click', closeM));
     document.addEventListener('keydown', e=>{ if(e.key==='Escape' && mobMenu && mobMenu.classList.contains('open')) closeM(); });
-  }
-  renderVals() { return {}; }
-}
+});
 </script>
 </body>
 </html>

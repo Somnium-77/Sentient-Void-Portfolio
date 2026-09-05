@@ -3,11 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="/support.js"></script>
-</head>
-<body>
-<x-dc>
-<helmet>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { background: #050508; overflow-x: hidden; }
@@ -215,7 +210,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <link href="https://api.fontshare.com/v2/css?f[]=melodrama@400,600,700,800&display=swap" rel="stylesheet">
 <script>if(!window.THREE){document.write('<scr'+'ipt src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/scr'+'ipt>');}</script>
-</helmet>
+</head>
+<body>
 
 <!-- Page wipe transition panel -->
 <div id="page-wipe" style="position:fixed;inset:0;z-index:9999;background:#050508;transform:translateX(100%);pointer-events:none;transition:transform 0.42s cubic-bezier(0.76,0,0.24,1);"></div>
@@ -753,9 +749,8 @@
     </div>
   </div>
 </footer>
-</x-dc>
-<script type="text/x-dc" data-dc-script>
-class Component extends DCLogic {
+<script>
+class Component {
   componentDidMount() {
     this._init();
     this._initPageTransition();
@@ -1285,8 +1280,8 @@ class Component extends DCLogic {
   }
 
   _cleanup() {}
-  renderVals() { return {}; }
 }
+document.addEventListener('DOMContentLoaded', () => { new Component().componentDidMount(); });
 </script>
 </body>
 </html>
