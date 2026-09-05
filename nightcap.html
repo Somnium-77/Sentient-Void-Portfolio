@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#050508; overflow-x:hidden; color:#ededf0; }
+  a, a:hover { color:#ededf0; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(28px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes pulseGreen { 0%,100% { box-shadow:0 0 4px rgba(74,222,128,0.5); } 50% { box-shadow:0 0 10px rgba(74,222,128,0.9); } }
+  @keyframes heroUnmask { from { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0 0% 0 0); } }
+  #read-progress { position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,#2dd4bf,#0891b2);z-index:9998;transition:width 0.1s linear;width:0%; }
+  #chapter-nav { position:fixed;right:28px;top:50%;transform:translateY(-50%);z-index:200;display:flex;flex-direction:column;gap:16px;align-items:flex-end; }
+  .ch-item { display:flex;align-items:center;gap:10px;cursor:pointer; }
+  .ch-dot { width:5px;height:5px;border-radius:50%;background:rgba(237,237,240,0.2);transition:background 0.3s,transform 0.3s;flex-shrink:0; }
+  .ch-item.active .ch-dot { background:#2dd4bf;transform:scale(1.4); }
+  .ch-label { font-family:'Space Mono',monospace;font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:rgba(237,237,240,0);transition:color 0.2s;white-space:nowrap; }
+  .ch-item:hover .ch-label, .ch-item.active .ch-label { color:rgba(237,237,240,0.5); }
+  @media(max-width:768px){#chapter-nav{display:none;}}
+  @keyframes navFadeIn { from { opacity:0; transform:translateX(-50%) translateY(-8px); } to { opacity:1; transform:translateX(-50%) translateY(0); } }
+  .nav-link { font-family:'Syne',sans-serif; font-size:13px; font-weight:400; letter-spacing:.18em; text-transform:uppercase; color:rgba(237,237,240,.5); text-decoration:none; transition:color .3s; cursor:pointer; position:relative; padding-bottom:3px; }
+  .nav-link::after { content:''; position:absolute; bottom:0; left:50%; right:50%; height:1px; background:#2dd4bf; transition:left .3s cubic-bezier(.16,1,.3,1),right .3s cubic-bezier(.16,1,.3,1); }
+  .nav-link:hover { color:#ededf0; }
+  .nav-link:hover::after { left:0; right:0; }
+  #nc-nav { position:fixed;top:28px;left:50%;transform:translateX(-50%);z-index:100;padding:12px 24px 12px 20px;border-radius:100px;border:1px solid rgba(45,212,191,0.18);background:rgba(5,5,8,0);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);display:flex;gap:32px;align-items:center;animation:navFadeIn .6s cubic-bezier(.16,1,.3,1) .3s both;white-space:nowrap;transition:background .4s,border-color .4s; }
+  #hamburger { display:none; align-items:center; justify-content:center; background:none; border:1px solid rgba(45,212,191,0.25); border-radius:8px; width:36px; height:36px; cursor:pointer; color:rgba(237,237,240,0.7); flex-shrink:0; transition:border-color 0.2s; padding:0; }
+  #hamburger:hover { border-color:rgba(45,212,191,0.55); color:#ededf0; }
+  #mob-menu { position:fixed;inset:0;z-index:200;pointer-events:none; }
+  #mob-backdrop { position:absolute;inset:0;background:rgba(3,3,8,0.65);opacity:0;transition:opacity 0.35s; }
+  #mob-panel { position:absolute;top:0;right:0;bottom:0;width:272px;background:#08080f;border-left:1px solid rgba(45,212,191,0.18);transform:translateX(100%);transition:transform 0.42s cubic-bezier(0.16,1,0.3,1);display:flex;flex-direction:column;padding:32px 28px 40px; }
+  #mob-menu.open { pointer-events:auto; }
+  #mob-menu.open #mob-backdrop { opacity:1; }
+  #mob-menu.open #mob-panel { transform:translateX(0); }
+  .mob-link { font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:rgba(237,237,240,0.38);text-decoration:none;padding:16px 0;border-bottom:1px solid rgba(255,255,255,0.05);letter-spacing:-0.01em;transition:color 0.2s,padding-left 0.25s;display:block; }
+  .mob-link:hover { color:#ededf0; padding-left:8px; }
+  .section-label { font-family:'Syne',sans-serif; font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:rgba(45,212,191,.7); margin-bottom:20px; }
+  .divider { width:100%; height:1px; background:linear-gradient(90deg,transparent,rgba(45,212,191,.12),transparent); }
+  .ann-num { font-family:'Syne',sans-serif; font-size:11px; font-weight:700; letter-spacing:.14em; color:#2dd4bf; background:rgba(45,212,191,.08); border:1px solid rgba(45,212,191,.2); border-radius:100px; padding:4px 10px; white-space:nowrap; flex-shrink:0; margin-top:2px; }
+  .ann-text { font-family:'Syne',sans-serif; font-size:14px; color:rgba(237,237,240,.5); line-height:1.75; }
+  @media (max-width:768px) {
+    #nc-nav { gap:0; padding:10px 16px; top:16px; width:calc(100vw - 32px); max-width:calc(100vw - 32px); justify-content:space-between; }
+    #nc-nav .nav-link { display:none; }
+    #nc-nav .nav-sep { display:none; }
+    #hamburger { display:flex; }
+    .hero-grid { flex-direction:column !important; gap:40px !important; }
+    .meta-row { flex-direction:column !important; gap:24px !important; }
+    .two-col { flex-direction:column !important; }
+  }
+</style>
+</helmet>
+
+<div id="page-wipe" style="position:fixed;inset:0;z-index:9999;background:#050508;transform:translateX(100%);pointer-events:none;transition:transform 0.42s cubic-bezier(0.76,0,0.24,1);"></div>
+<div id="read-progress"></div>
+<nav id="chapter-nav">
+  <div class="ch-item active" data-target="sec-overview"><span class="ch-label">Overview</span><span class="ch-dot"></span></div>
+  <div class="ch-item" data-target="sec-problem"><span class="ch-label">Problem</span><span class="ch-dot"></span></div>
+  <div class="ch-item" data-target="sec-approach"><span class="ch-label">Approach</span><span class="ch-dot"></span></div>
+  <div class="ch-item" data-target="sec-decisions"><span class="ch-label">Decisions</span><span class="ch-dot"></span></div>
+</nav>
+<!-- Nav -->
+<nav id="nc-nav">
+  <a href="/index.html" style="font-family:'Syne',sans-serif;font-weight:800;font-size:15px;color:#ededf0;text-decoration:none;letter-spacing:-.01em;opacity:.9;">SG</a>
+  <div class="nav-sep" style="width:1px;height:14px;background:rgba(255,255,255,.1);"></div>
+  <a class="nav-link" href="/index.html">Work</a>
+  <a class="nav-link" href="/case-studies.html">Case Studies</a>
+  <a class="nav-link" href="/play.html">Void Smoke</a>
+  <a class="nav-link" href="/about.html">About</a>
+  <button id="hamburger" aria-label="Open menu"><svg width="18" height="14" viewBox="0 0 18 14" fill="none"><path d="M1 1h16M1 7h16M1 13h16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+</nav>
+
+<!-- Mobile menu -->
+<div id="mob-menu">
+  <div id="mob-backdrop"></div>
+  <div id="mob-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:52px;">
+      <span style="font-family:'Syne',sans-serif;font-weight:800;font-size:20px;color:#ededf0;letter-spacing:-0.01em;">SG</span>
+      <button id="mob-close" style="background:none;border:1px solid rgba(255,255,255,0.1);color:rgba(237,237,240,0.4);width:34px;height:34px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;">✕</button>
+    </div>
+    <nav style="display:flex;flex-direction:column;">
+      <a href="/index.html" class="mob-link">Work</a>
+      <a href="/case-studies.html" class="mob-link">Case Studies</a>
+      <a href="/play.html" class="mob-link">Void Smoke</a>
+      <a href="/about.html" class="mob-link">About</a>
+    </nav>
+    <div style="margin-top:auto;padding-top:32px;">
+      <p style="font-family:'Space Mono',monospace;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:rgba(237,237,240,0.22);">Product Designer · Delhi</p>
+    </div>
+  </div>
+</div>
+
+<!-- Hero -->
+<div style="padding:160px 10vw 0;animation:fadeUp .8s cubic-bezier(.16,1,.3,1) .2s both;">
+  <a href="/case-studies.html" style="display:inline-flex;align-items:center;gap:8px;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:rgba(237,237,240,.3);text-decoration:none;margin-bottom:52px;transition:color .2s;" onmouseenter="this.style.color='rgba(237,237,240,.7)'" onmouseleave="this.style.color='rgba(237,237,240,.3)'">
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M12 7H2M2 7L6 3M2 7L6 11" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Case Studies
+  </a>
+  <p class="section-label">Case Study</p>
+  <div class="hero-grid" style="display:flex;gap:clamp(48px,8vw,120px);align-items:flex-start;">
+    <div style="flex:1;min-width:0;">
+      <h1 style="font-family:'Cormorant Garamond',serif;font-size:clamp(52px,9vw,110px);font-weight:600;color:#ededf0;letter-spacing:-.03em;line-height:.92;margin-bottom:32px;clip-path:inset(0 100% 0 0);animation:heroUnmask 0.9s cubic-bezier(0.76,0,0.24,1) 0.3s forwards;">NightCap</h1>
+      <p style="font-family:'Syne',sans-serif;font-size:18px;color:rgba(237,237,240,.45);line-height:1.75;max-width:480px;text-wrap:pretty;">A mood-based movie &amp; TV recommendation app that replaces infinite scrolling with a short conversational interview and a ranked shortlist.</p>
+    </div>
+    <div style="flex-shrink:0;display:flex;flex-direction:column;gap:28px;padding-top:8px;">
+      <div>
+        <p style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(237,237,240,.25);margin-bottom:6px;">Stack</p>
+        <p style="font-family:'Syne',sans-serif;font-size:14px;color:rgba(237,237,240,.6);line-height:1.6;">React · TypeScript · Vite<br>CSS Modules · TMDB API · Netlify</p>
+      </div>
+      <div>
+        <p style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(237,237,240,.25);margin-bottom:6px;">Role</p>
+        <p style="font-family:'Syne',sans-serif;font-size:14px;color:rgba(237,237,240,.6);line-height:1.6;">Solo build — UX, scoring logic,<br>API integration, CSS animation, deploy</p>
+      </div>
+      <div>
+        <p style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(237,237,240,.25);margin-bottom:6px;">Type</p>
+        <p style="font-family:'Syne',sans-serif;font-size:14px;color:rgba(237,237,240,.6);">Side Project · Live</p>
+      </div>
+      <a href="https://nightcap-by-garryy.netlify.app/" target="_blank" style="display:inline-flex;align-items:center;gap:8px;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#050508;background:#2dd4bf;padding:12px 22px;border-radius:100px;text-decoration:none;font-weight:700;transition:background .2s;" onmouseenter="this.style.background='#0d9488'" onmouseleave="this.style.background='#2dd4bf'">
+        Live App ↗
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Hero image -->
+<div style="margin:72px 0 0;padding:0 10vw;">
+  <div style="border-radius:6px;overflow:hidden;border:1px solid rgba(255,255,255,0.06);">
+    <img src="/uploads/Night Cap (6).png" alt="NightCap results screen" style="width:100%;display:block;">
+  </div>
+</div>
+
+<div style="padding:100px 10vw;display:flex;flex-direction:column;gap:80px;">
+
+  <!-- Divider -->
+  <div class="divider"></div>
+
+  <!-- Overview -->
+  <div id="sec-overview" class="two-col" style="display:flex;gap:clamp(48px,8vw,120px);">
+    <div style="flex-shrink:0;width:200px;">
+      <p class="section-label">Overview</p>
+    </div>
+    <div style="flex:1;max-width:640px;">
+      <p style="font-family:'Syne',sans-serif;font-size:17px;color:rgba(237,237,240,.6);line-height:1.85;text-wrap:pretty;">NightCap solves a problem everyone knows: the 20 minutes you lose scrolling a streaming platform before giving up and rewatching something you've already seen. Instead of browsing an endless catalog, you answer a short conversational interview — your mood, who's watching, how long you have, what to avoid — and NightCap returns a ranked shortlist of movies and shows with a match percentage and a plain-English reason for each pick.</p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Problem -->
+  <div id="sec-problem" class="two-col" style="display:flex;gap:clamp(48px,8vw,120px);">
+    <div style="flex-shrink:0;width:200px;">
+      <p class="section-label">Problem</p>
+    </div>
+    <div style="flex:1;max-width:640px;display:flex;flex-direction:column;gap:24px;">
+      <p style="font-family:'Cormorant Garamond',serif;font-size:clamp(24px,3vw,36px);color:#ededf0;line-height:1.3;letter-spacing:-.02em;">Streaming platforms solved the supply problem. They never solved the decision problem.</p>
+      <p style="font-family:'Syne',sans-serif;font-size:16px;color:rgba(237,237,240,.5);line-height:1.85;text-wrap:pretty;">More catalog creates more paralysis, not less. The real UX gap isn't content — it's context. NightCap reframes movie discovery as a guided conversation rather than an open-ended search.</p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Approach -->
+  <div id="sec-approach" class="two-col" style="display:flex;gap:clamp(48px,8vw,120px);">
+    <div style="flex-shrink:0;width:200px;">
+      <p class="section-label">Approach</p>
+    </div>
+    <div style="flex:1;max-width:640px;display:flex;flex-direction:column;gap:32px;">
+      <p style="font-family:'Syne',sans-serif;font-size:16px;color:rgba(237,237,240,.5);line-height:1.85;text-wrap:pretty;">The core of the experience is a six-step interview: vibe, taste calibration via favorite titles, who's watching, available time, content to avoid, and movie vs. series preference.</p>
+      <!-- Steps -->
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div style="display:flex;align-items:flex-start;gap:16px;">
+          <span class="ann-num">01</span>
+          <p class="ann-text">Vibe — what kind of mood are you in tonight?</p>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:16px;">
+          <span class="ann-num">02</span>
+          <p class="ann-text">Taste calibration — a few titles you've loved recently</p>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:16px;">
+          <span class="ann-num">03</span>
+          <p class="ann-text">Who's watching — solo, partner, or group</p>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:16px;">
+          <span class="ann-num">04</span>
+          <p class="ann-text">Available time — defines movie vs. series preference</p>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:16px;">
+          <span class="ann-num">05</span>
+          <p class="ann-text">Content to avoid — genres, themes, ratings</p>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:16px;">
+          <span class="ann-num">06</span>
+          <p class="ann-text">Format preference — movie or series</p>
+        </div>
+      </div>
+      <!-- Interview screens — full-width stacked with annotations -->
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Screen 01 — Vibe (full bleed) -->
+  <div style="padding:0 10vw;">
+    <div style="border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,0.07);">
+      <img src="/uploads/Night Cap (1).png" alt="Vibe step" style="width:100%;display:block;">
+    </div>
+  </div>
+  <div style="padding:24px 10vw 80px;display:flex;gap:40px;flex-wrap:wrap;">
+    <div style="display:flex;gap:16px;align-items:flex-start;flex:1;min-width:240px;">
+      <span class="ann-num">01 — Vibe</span>
+      <p class="ann-text">The first question sets the mood. Six emotional states, not genres — the distinction is intentional. Mood is how people actually decide what to watch.</p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Screen 02 — Taste calibration -->
+  <div style="padding:80px 10vw 0;">
+    <div style="border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,0.07);">
+      <img src="/uploads/Night Cap (2).png" alt="Taste calibration" style="width:100%;display:block;">
+    </div>
+  </div>
+  <div style="padding:24px 10vw 80px;display:flex;gap:40px;flex-wrap:wrap;">
+    <div style="display:flex;gap:16px;align-items:flex-start;flex:1;min-width:240px;">
+      <span class="ann-num">02 — Taste calibration</span>
+      <p class="ann-text">A few titles you've loved recently. Not ratings — loved. The scoring engine uses these to weight genre overlap and find the tonal match, not just the category match.</p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Screen 03 — Who's watching -->
+  <div style="padding:80px 10vw 0;">
+    <div style="border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,0.07);">
+      <img src="/uploads/Night Cap (3).png" alt="Who's watching" style="width:100%;display:block;">
+    </div>
+  </div>
+  <div style="padding:24px 10vw 80px;display:flex;gap:40px;flex-wrap:wrap;">
+    <div style="display:flex;gap:16px;align-items:flex-start;flex:1;min-width:240px;">
+      <span class="ann-num">03 — Who's watching</span>
+      <p class="ann-text">Solo, partner, or group. Changes the scoring weight on tone and intensity — what works for a date night is rarely the same as what works alone at 1am.</p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Screen 04 — Avoid -->
+  <div style="padding:80px 10vw 0;">
+    <div style="border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,0.07);">
+      <img src="/uploads/Night Cap (4).png" alt="Content to avoid" style="width:100%;display:block;">
+    </div>
+  </div>
+  <div style="padding:24px 10vw 100px;display:flex;gap:40px;flex-wrap:wrap;">
+    <div style="display:flex;gap:16px;align-items:flex-start;flex:1;min-width:240px;">
+      <span class="ann-num">05 — Content to avoid</span>
+      <p class="ann-text">Genres, themes, ratings — filtered out before scoring runs. Negative constraints often reveal more about preference than positive ones.</p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Approach closing text -->
+  <div class="two-col" style="display:flex;gap:clamp(48px,8vw,120px);">
+    <div style="flex-shrink:0;width:200px;"></div>
+    <div style="flex:1;max-width:640px;">
+      <p style="font-family:'Syne',sans-serif;font-size:16px;color:rgba(237,237,240,.5);line-height:1.85;text-wrap:pretty;">From those answers, a client-side scoring engine queries the TMDB API live — matching genre overlap against mood and stated favorites, weighted by public rating data — and returns a shortlist ranked by fit. Each result includes streaming, rental, and purchase availability localized by country.</p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Design Decisions -->
+  <div id="sec-decisions">
+    <div style="display:flex;gap:clamp(48px,8vw,120px);">
+      <div style="flex-shrink:0;width:200px;"><p class="section-label">Design Decisions</p></div>
+      <div style="flex:1;max-width:640px;">
+        <span style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(45,212,191,.6);">01</span>
+        <h3 style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#ededf0;letter-spacing:-.01em;margin:8px 0 12px;">The ambient UI</h3>
+        <p style="font-family:'Syne',sans-serif;font-size:15px;color:rgba(237,237,240,.5);line-height:1.85;text-wrap:pretty;">A custom CSS animation system — layered radial gradient blobs, rising particles, a shimmering ring — builds a late-night, cinematic atmosphere that stays theme-consistent across every screen. The entire accent color system runs off a single CSS custom property, so the visual identity can be restyled from one source of truth.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Screen 05 — Ambient UI full width -->
+  <div style="padding:0 10vw;">
+    <div style="border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,0.07);">
+      <img src="/uploads/Night Cap (5).png" alt="Loading screen — ambient animation" style="width:100%;display:block;">
+    </div>
+  </div>
+  <div style="padding:24px 10vw 80px;display:flex;gap:40px;flex-wrap:wrap;">
+    <div style="display:flex;gap:16px;align-items:flex-start;flex:1;min-width:240px;">
+      <span class="ann-num">Loading state</span>
+      <p class="ann-text">Layered radial gradient blobs, rising particles, a shimmering ring — the ambient animation system makes the wait feel cinematic rather than dead.</p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Decision 02 -->
+  <div style="padding:0 10vw;">
+    <div style="max-width:640px;">
+      <span style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(45,212,191,.6);">02</span>
+      <h3 style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#ededf0;letter-spacing:-.01em;margin:8px 0 12px;">Deterministic match reasoning</h3>
+      <p style="font-family:'Syne',sans-serif;font-size:15px;color:rgba(237,237,240,.5);line-height:1.85;text-wrap:pretty;margin-bottom:20px;">Rather than reaching for an LLM to generate match copy, I built it from structured interview outputs — deterministic, instant, and readable. The distinction matters for reliability and cost.</p>
+      <div style="background:#0e0b18;border:1px solid rgba(45,212,191,.15);border-radius:6px;padding:18px 22px;">
+        <p style="font-family:'Cormorant Garamond',serif;font-size:16px;color:rgba(237,237,240,.65);line-height:1.6;">"Matches your pick for something tense and edge-of-your-seat, as a movie you can finish in under two hours, steering clear of horror."</p>
+        <p style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:rgba(45,212,191,.5);margin-top:10px;">Generated logic, not generated text</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Screen 06 — Results full width -->
+  <div style="padding:0 10vw;">
+    <div style="border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,0.07);">
+      <img src="/uploads/Night Cap (6).png" alt="Results screen — ranked shortlist" style="width:100%;display:block;">
+    </div>
+  </div>
+  <div style="padding:24px 10vw 80px;display:flex;gap:40px;flex-wrap:wrap;">
+    <div style="display:flex;gap:16px;align-items:flex-start;flex:1;min-width:240px;">
+      <span class="ann-num">Results</span>
+      <p class="ann-text">Ranked shortlist with match percentage and a plain-English reason per pick. Scans in under 30 seconds — the output mirrors how a good recommendation should feel.</p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Decision 03 -->
+  <div style="padding:0 10vw;">
+    <div style="max-width:640px;">
+      <span style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(45,212,191,.6);">03</span>
+      <h3 style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#ededf0;letter-spacing:-.01em;margin:8px 0 12px;">Deliberately minimal architecture</h3>
+      <p style="font-family:'Syne',sans-serif;font-size:15px;color:rgba(237,237,240,.5);line-height:1.85;text-wrap:pretty;">No backend, no database, no user accounts. State lives in the session. Users can save picks to a personal library to revisit later. For a stateless recommendation tool, anything heavier would've been over-engineering.</p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Nav footer -->
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:24px;">
+    <a href="/case-studies.html" style="font-family:'Syne',sans-serif;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:rgba(237,237,240,.3);text-decoration:none;transition:color .2s;" onmouseenter="this.style.color='#ededf0'" onmouseleave="this.style.color='rgba(237,237,240,.3)'">← All Case Studies</a>
+    <a href="/recall.html" style="font-family:'Syne',sans-serif;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:rgba(237,237,240,.3);text-decoration:none;transition:color .2s;" onmouseenter="this.style.color='#ededf0'" onmouseleave="this.style.color='rgba(237,237,240,.3)'">Next: Recall →</a>
+  </div>
+
+</div>
+
+<!-- Footer -->
+<footer style="border-top:1px solid rgba(255,255,255,0.06);padding:48px 10vw;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:24px;">
+  <p style="font-family:'Syne',sans-serif;font-size:13px;color:rgba(237,237,240,.2);">© 2026 Shivam Gairola</p>
+  <div style="display:flex;gap:28px;">
+    <a href="mailto:sgairola7@gmail.com" style="font-family:'Syne',sans-serif;font-size:13px;color:rgba(237,237,240,.3);text-decoration:none;letter-spacing:.08em;transition:color .2s;" onmouseenter="this.style.color='#2dd4bf'" onmouseleave="this.style.color='rgba(237,237,240,.3)'">Email</a>
+    <a href="https://www.linkedin.com/in/shivam-gairola" target="_blank" style="font-family:'Syne',sans-serif;font-size:13px;color:rgba(237,237,240,.3);text-decoration:none;letter-spacing:.08em;transition:color .2s;" onmouseenter="this.style.color='#2dd4bf'" onmouseleave="this.style.color='rgba(237,237,240,.3)'">LinkedIn</a>
+  </div>
+</footer>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  componentDidMount() {
+    // Reading progress
+    const prog = document.getElementById('read-progress');
+    if (prog) window.addEventListener('scroll', () => {
+      prog.style.width = Math.min(window.scrollY / (document.body.scrollHeight - window.innerHeight) * 100, 100) + '%';
+    }, { passive: true });
+
+    // Chapter nav
+    const sections = ['sec-overview','sec-problem','sec-approach','sec-decisions'];
+    const chItems = document.querySelectorAll('#chapter-nav .ch-item');
+    chItems.forEach(item => item.addEventListener('click', () => {
+      const t = document.getElementById(item.dataset.target);
+      if (t) window.scrollTo({ top: t.offsetTop - 100, behavior: 'smooth' });
+    }));
+    const ioChap = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) { const idx = sections.indexOf(e.target.id); chItems.forEach((it,i) => it.classList.toggle('active', i===idx)); }});
+    }, { threshold: 0.3 });
+    sections.forEach(id => { const el = document.getElementById(id); if (el) ioChap.observe(el); });
+
+    const wipe = document.getElementById('page-wipe');
+    if (wipe) {
+      wipe.style.transform = 'translateX(0)';
+      wipe.style.transition = 'none';
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        wipe.style.transition = 'transform 0.42s cubic-bezier(0.76,0,0.24,1)';
+        wipe.style.transform = 'translateX(100%)';
+      }));
+      document.addEventListener('click', (e) => {
+        const a = e.target.closest('a[href]');
+        if (!a) return;
+        const href = a.getAttribute('href');
+        if (!href || href.startsWith('#') || href.startsWith('mailto') || href.startsWith('http') || a.target === '_blank') return;
+        e.preventDefault();
+        wipe.style.transform = 'translateX(0)';
+        setTimeout(() => { window.location.href = href; }, 420);
+      });
+    }
+
+    const nav = document.getElementById('nc-nav');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 40) { nav.style.background='rgba(5,5,8,0.75)'; nav.style.borderColor='rgba(45,212,191,0.28)'; }
+      else { nav.style.background='rgba(5,5,8,0)'; nav.style.borderColor='rgba(45,212,191,0.18)'; }
+    }, { passive: true });
+    const mobMenu=document.getElementById('mob-menu'), mobClose=document.getElementById('mob-close'), mobBd=document.getElementById('mob-backdrop'), hbg=document.getElementById('hamburger');
+    const openM=()=>mobMenu.classList.add('open'), closeM=()=>mobMenu.classList.remove('open');
+    if(hbg) hbg.addEventListener('click', openM);
+    if(mobClose) mobClose.addEventListener('click', closeM);
+    if(mobBd) mobBd.addEventListener('click', closeM);
+    document.querySelectorAll('.mob-link').forEach(l=>l.addEventListener('click', closeM));
+    document.addEventListener('keydown', e=>{ if(e.key==='Escape' && mobMenu && mobMenu.classList.contains('open')) closeM(); });
+  }
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

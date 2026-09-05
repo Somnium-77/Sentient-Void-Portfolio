@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#050508; overflow-x:hidden; color:#ededf0; }
+  a, a:hover { color:#ededf0; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(28px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes pulseGreen { 0%,100% { box-shadow:0 0 4px rgba(74,222,128,0.5); } 50% { box-shadow:0 0 10px rgba(74,222,128,0.9); } }
+  @keyframes heroUnmask { from { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0 0% 0 0); } }
+  #read-progress { position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,#e8541a,#f59e0b);z-index:9998;transition:width 0.1s linear;width:0%; }
+  #chapter-nav { position:fixed;right:28px;top:50%;transform:translateY(-50%);z-index:200;display:flex;flex-direction:column;gap:16px;align-items:flex-end; }
+  .ch-item { display:flex;align-items:center;gap:10px;cursor:pointer; }
+  .ch-dot { width:5px;height:5px;border-radius:50%;background:rgba(237,237,240,0.2);transition:background 0.3s,transform 0.3s;flex-shrink:0; }
+  .ch-item.active .ch-dot { background:#e8541a;transform:scale(1.4); }
+  .ch-label { font-family:'Space Mono',monospace;font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:rgba(237,237,240,0);transition:color 0.2s;white-space:nowrap; }
+  .ch-item:hover .ch-label, .ch-item.active .ch-label { color:rgba(237,237,240,0.5); }
+  @media(max-width:768px){#chapter-nav{display:none;}}
+  @keyframes navFadeIn { from { opacity:0; transform:translateX(-50%) translateY(-8px); } to { opacity:1; transform:translateX(-50%) translateY(0); } }
+  .nav-link { font-family:'Syne',sans-serif;font-size:13px;font-weight:400;letter-spacing:.18em;text-transform:uppercase;color:rgba(237,237,240,.5);text-decoration:none;transition:color .3s;cursor:pointer;position:relative;padding-bottom:3px; }
+  .nav-link::after { content:'';position:absolute;bottom:0;left:50%;right:50%;height:1px;background:#e8541a;transition:left .3s cubic-bezier(.16,1,.3,1),right .3s cubic-bezier(.16,1,.3,1); }
+  .nav-link:hover { color:#ededf0; }
+  .nav-link:hover::after { left:0;right:0; }
+  #fk-nav { position:fixed;top:28px;left:50%;transform:translateX(-50%);z-index:100;padding:12px 24px 12px 20px;border-radius:100px;border:1px solid rgba(232,84,26,0.18);background:rgba(5,5,8,0);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);display:flex;gap:32px;align-items:center;animation:navFadeIn .6s cubic-bezier(.16,1,.3,1) .3s both;white-space:nowrap;transition:background .4s,border-color .4s; }
+  #hamburger { display:none;align-items:center;justify-content:center;background:none;border:1px solid rgba(232,84,26,0.25);border-radius:8px;width:36px;height:36px;cursor:pointer;color:rgba(237,237,240,0.7);flex-shrink:0;transition:border-color 0.2s,color 0.2s;padding:0; }
+  #hamburger:hover { border-color:rgba(232,84,26,0.55);color:#ededf0; }
+  #mob-menu { position:fixed;inset:0;z-index:200;pointer-events:none; }
+  #mob-backdrop { position:absolute;inset:0;background:rgba(3,3,8,0.65);opacity:0;transition:opacity 0.35s; }
+  #mob-panel { position:absolute;top:0;right:0;bottom:0;width:272px;background:#08080f;border-left:1px solid rgba(232,84,26,0.18);transform:translateX(100%);transition:transform 0.42s cubic-bezier(0.16,1,0.3,1);display:flex;flex-direction:column;padding:32px 28px 40px; }
+  #mob-menu.open { pointer-events:auto; }
+  #mob-menu.open #mob-backdrop { opacity:1; }
+  #mob-menu.open #mob-panel { transform:translateX(0); }
+  .mob-link { font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:rgba(237,237,240,0.38);text-decoration:none;padding:16px 0;border-bottom:1px solid rgba(255,255,255,0.05);letter-spacing:-0.01em;transition:color 0.2s,padding-left 0.25s;display:block; }
+  .mob-link:hover { color:#ededf0;padding-left:8px; }
+  .screen-wrap { border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,0.07); }
+  .screen-wrap img { width:100%;display:block; }
+  .ann-num { font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#e8541a;background:rgba(232,84,26,.1);border:1px solid rgba(232,84,26,.2);border-radius:100px;padding:4px 10px;white-space:nowrap;flex-shrink:0;margin-top:2px; }
+  .ann-text { font-family:'Syne',sans-serif;font-size:14px;color:rgba(237,237,240,.5);line-height:1.75; }
+  .section-label { font-family:'Syne',sans-serif;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:rgba(232,84,26,.7);margin-bottom:20px; }
+  .divider { width:100%;height:1px;background:linear-gradient(90deg,transparent,rgba(232,84,26,.15),transparent); }
+  .two-col { display:flex;gap:clamp(48px,8vw,120px); }
+  @media(max-width:768px) {
+    #fk-nav { gap:0;padding:10px 16px;top:16px;width:calc(100vw - 32px);max-width:calc(100vw - 32px);justify-content:space-between; }
+    #fk-nav .nav-link, #fk-nav .nav-sep { display:none; }
+    #hamburger { display:flex; }
+    .two-col { flex-direction:column !important; }
+  }
+</style>
+</helmet>
+
+<div id="page-wipe" style="position:fixed;inset:0;z-index:9999;background:#050508;transform:translateX(100%);pointer-events:none;transition:transform 0.42s cubic-bezier(0.76,0,0.24,1);"></div>
+<div id="read-progress"></div>
+<nav id="chapter-nav">
+  <div class="ch-item active" data-target="sec-why"><span class="ch-label">Why</span><span class="ch-dot"></span></div>
+  <div class="ch-item" data-target="sec-suite"><span class="ch-label">The Suite</span><span class="ch-dot"></span></div>
+  <div class="ch-item" data-target="sec-design"><span class="ch-label">Design</span><span class="ch-dot"></span></div>
+  <div class="ch-item" data-target="sec-reflection"><span class="ch-label">Reflection</span><span class="ch-dot"></span></div>
+</nav>
+
+<!-- Nav -->
+<nav id="fk-nav">
+  <a href="/index.html" style="font-family:'Syne',sans-serif;font-weight:800;font-size:15px;color:#ededf0;text-decoration:none;letter-spacing:-.01em;opacity:.9;">SG</a>
+  <div class="nav-sep" style="width:1px;height:14px;background:rgba(255,255,255,.1);"></div>
+  <a class="nav-link" href="/index.html">Work</a>
+  <a class="nav-link" href="/case-studies.html">Case Studies</a>
+  <a class="nav-link" href="/play.html">Void Smoke</a>
+  <a class="nav-link" href="/about.html">About</a>
+  <button id="hamburger" aria-label="Open menu"><svg width="18" height="14" viewBox="0 0 18 14" fill="none"><path d="M1 1h16M1 7h16M1 13h16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+</nav>
+
+<!-- Mobile menu -->
+<div id="mob-menu">
+  <div id="mob-backdrop"></div>
+  <div id="mob-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:40px;">
+      <span style="font-family:'Syne',sans-serif;font-weight:800;font-size:15px;color:#ededf0;">SG</span>
+      <button id="mob-close" style="background:none;border:none;color:rgba(237,237,240,0.5);cursor:pointer;font-size:20px;">✕</button>
+    </div>
+    <a class="mob-link" href="/index.html">Work</a>
+    <a class="mob-link" href="/case-studies.html">Case Studies</a>
+    <a class="mob-link" href="/play.html">Void Smoke</a>
+    <a class="mob-link" href="/about.html">About</a>
+  </div>
+</div>
+
+<!-- Hero -->
+<div style="padding:160px 10vw 100px;position:relative;overflow:hidden;">
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 60% 40%,rgba(232,84,26,0.08) 0%,transparent 65%);pointer-events:none;"></div>
+  <div style="animation:fadeUp .8s cubic-bezier(.16,1,.3,1) .1s both;">
+    <p style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(232,84,26,.6);margin-bottom:28px;">Design &amp; Development · Browser Tool Suite</p>
+    <h1 style="font-family:'Syne',sans-serif;font-size:clamp(72px,12vw,160px);font-weight:600;color:#ededf0;letter-spacing:-.03em;line-height:.9;clip-path:inset(0 100% 0 0);animation:heroUnmask 0.9s cubic-bezier(0.76,0,0.24,1) 0.3s forwards;">ForgeKit</h1>
+    <p style="font-family:'Syne',sans-serif;font-size:clamp(16px,2vw,20px);color:rgba(237,237,240,.4);max-width:560px;line-height:1.65;margin-top:28px;text-wrap:pretty;">Five free browser-based utilities I built for myself — and ended up shipping publicly. Every tool runs entirely in the browser. No accounts, no uploads, no paywalls.</p>
+  </div>
+  <!-- Meta row -->
+  <div style="display:flex;gap:48px;flex-wrap:wrap;margin-top:64px;padding-top:40px;border-top:1px solid rgba(255,255,255,0.06);animation:fadeUp .8s cubic-bezier(.16,1,.3,1) .4s both;">
+    <div>
+      <p style="font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:rgba(237,237,240,.25);margin-bottom:8px;">Type</p>
+      <p style="font-family:'Syne',sans-serif;font-size:14px;color:rgba(237,237,240,.6);">Side Project</p>
+    </div>
+    <div>
+      <p style="font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:rgba(237,237,240,.25);margin-bottom:8px;">Stack</p>
+      <p style="font-family:'Syne',sans-serif;font-size:14px;color:rgba(237,237,240,.6);">HTML · CSS · Vanilla JS</p>
+    </div>
+    <div>
+      <p style="font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:rgba(237,237,240,.25);margin-bottom:8px;">Tools</p>
+      <p style="font-family:'Syne',sans-serif;font-size:14px;color:rgba(237,237,240,.6);">5 utilities</p>
+    </div>
+    <div>
+      <p style="font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:rgba(237,237,240,.25);margin-bottom:8px;">Live</p>
+      <a href="#" style="font-family:'Syne',sans-serif;font-size:14px;color:#e8541a;text-decoration:none;">forgekit.app ↗</a>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- Why I Built It -->
+<div id="sec-why" style="padding:100px 10vw;">
+  <div class="two-col" style="align-items:flex-start;">
+    <div style="flex:0 0 auto;width:220px;">
+      <p class="section-label">Why I Built It</p>
+    </div>
+    <div style="flex:1;max-width:640px;display:flex;flex-direction:column;gap:20px;">
+      <p style="font-family:'Syne',sans-serif;font-size:16px;color:rgba(237,237,240,.5);line-height:1.85;text-wrap:pretty;">I kept running into the same problem: needing a simple tool — a favicon maker, a GIF creator, something to batch-crop images — and finding nothing that actually worked well. Everything online either required a signup, watermarked the output, uploaded your files to a server, or just had a clunky interface that got in the way.</p>
+      <p style="font-family:'Syne',sans-serif;font-size:16px;color:rgba(237,237,240,.5);line-height:1.85;text-wrap:pretty;">So I built the tools I wanted to use. ForgeKit started as a single Markdown converter and grew into a five-tool suite, each one solving a specific everyday frustration.</p>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- The Suite -->
+<div id="sec-suite" style="padding:100px 10vw 60px;">
+  <div class="two-col" style="align-items:flex-start;">
+    <div style="flex:0 0 auto;width:220px;">
+      <p class="section-label">The Suite</p>
+    </div>
+    <div style="flex:1;max-width:640px;">
+      <h3 style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#ededf0;letter-spacing:-.01em;margin-bottom:12px;">QR Code Generator</h3>
+      <p style="font-family:'Syne',sans-serif;font-size:15px;color:rgba(237,237,240,.5);line-height:1.85;text-wrap:pretty;">Paste a URL, get a scannable QR code instantly. Download as PNG or copy the link — no friction, no extra steps.</p>
+    </div>
+  </div>
+</div>
+
+<!-- QR empty state -->
+<div style="padding:0 10vw;">
+  <div class="screen-wrap"><img src="/uploads/Screenshot (1429).png" alt="QR Generator — empty state"></div>
+</div>
+<div style="padding:20px 10vw 60px;display:flex;gap:16px;align-items:flex-start;">
+  <span class="ann-num">Empty state</span>
+  <p class="ann-text">Immediate affordance — one input, one button. Nothing between the user and the output.</p>
+</div>
+
+<!-- QR generated -->
+<div style="padding:0 10vw;">
+  <div class="screen-wrap"><img src="/uploads/Screenshot (1430).png" alt="QR Generator — code generated"></div>
+</div>
+<div style="padding:20px 10vw 80px;display:flex;gap:16px;align-items:flex-start;">
+  <span class="ann-num">Generated</span>
+  <p class="ann-text">The QR renders inline — no page reload, no modal. Download PNG or copy the link from the same view.</p>
+</div>
+
+<div class="divider"></div>
+
+<!-- Favicon Maker -->
+<div style="padding:80px 10vw 60px;">
+  <div class="two-col" style="align-items:flex-start;">
+    <div style="flex:0 0 auto;width:220px;"></div>
+    <div style="flex:1;max-width:640px;">
+      <h3 style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#ededf0;letter-spacing:-.01em;margin-bottom:12px;">Favicon Maker</h3>
+      <p style="font-family:'Syne',sans-serif;font-size:15px;color:rgba(237,237,240,.5);line-height:1.85;text-wrap:pretty;">Upload any image, see a live preview at every standard size, pick your output dimension, download a browser-ready .ico. Clean output, no watermarks, no signup. This was the tool I needed most and couldn't find a good version of anywhere.</p>
+    </div>
+  </div>
+</div>
+<div style="padding:0 10vw;">
+  <div class="screen-wrap"><img src="/uploads/Screenshot (1431).png" alt="Favicon Maker — preview at all sizes"></div>
+</div>
+<div style="padding:20px 10vw 80px;display:flex;gap:16px;align-items:flex-start;">
+  <span class="ann-num">Preview at all sizes</span>
+  <p class="ann-text">32px, 48px, 64px, 128px — previewed simultaneously so you can catch scaling issues before you download.</p>
+</div>
+
+<div class="divider"></div>
+
+<!-- Mass Crop -->
+<div style="padding:80px 10vw 60px;">
+  <div class="two-col" style="align-items:flex-start;">
+    <div style="flex:0 0 auto;width:220px;"></div>
+    <div style="flex:1;max-width:640px;">
+      <h3 style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#ededf0;letter-spacing:-.01em;margin-bottom:12px;">Mass Crop</h3>
+      <p style="font-family:'Syne',sans-serif;font-size:15px;color:rgba(237,237,240,.5);line-height:1.85;text-wrap:pretty;">Upload a batch of images, draw your crop once on a single reference image, hit apply. Every image gets the same crop in one click. The three-step progress indicator (Upload → Set Crop → Download) was a deliberate UX decision — it makes a multi-image workflow feel simple and linear.</p>
+    </div>
+  </div>
+</div>
+<div style="padding:0 10vw;">
+  <div class="screen-wrap"><img src="/uploads/Screenshot (1432).png" alt="Mass Crop — upload and define crop"></div>
+</div>
+<div style="padding:20px 10vw 40px;display:flex;gap:16px;align-items:flex-start;">
+  <span class="ann-num">Upload + define crop</span>
+  <p class="ann-text">Three-step linear flow: Upload → Set Crop → Download. A multi-image operation that feels like a single gesture.</p>
+</div>
+<div style="padding:0 10vw;margin-top:24px;">
+  <div class="screen-wrap"><img src="/uploads/Screenshot (1433).png" alt="Mass Crop — crop editor with orange handles"></div>
+</div>
+<div style="padding:20px 10vw 40px;display:flex;gap:16px;align-items:flex-start;">
+  <span class="ann-num">Crop editor</span>
+  <p class="ann-text">Draw once on the reference image. The live dimension readout and draggable handles give precise control without a settings panel.</p>
+</div>
+<div style="padding:0 10vw;margin-top:24px;">
+  <div class="screen-wrap"><img src="/uploads/Screenshot (1434).png" alt="Mass Crop — results grid"></div>
+</div>
+<div style="padding:20px 10vw 80px;display:flex;gap:16px;align-items:flex-start;">
+  <span class="ann-num">Results grid</span>
+  <p class="ann-text">All 10 images cropped and ready. Per-file download or grab everything at once — the status badge confirms completion at a glance.</p>
+</div>
+
+<div class="divider"></div>
+
+<!-- GIF Creator -->
+<div style="padding:80px 10vw 60px;">
+  <div class="two-col" style="align-items:flex-start;">
+    <div style="flex:0 0 auto;width:220px;"></div>
+    <div style="flex:1;max-width:640px;">
+      <h3 style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#ededf0;letter-spacing:-.01em;margin-bottom:12px;">GIF Creator</h3>
+      <p style="font-family:'Syne',sans-serif;font-size:15px;color:rgba(237,237,240,.5);line-height:1.85;text-wrap:pretty;">Upload your frames, drag to reorder, dial in delay, duration, motion type and blend mode, preview in real time, export. Existing GIF tools online were either too basic or buried the controls. I wanted something that felt like a proper editor — fast, visual, and predictable.</p>
+    </div>
+  </div>
+</div>
+<div style="padding:0 10vw;">
+  <div class="screen-wrap"><img src="/uploads/Screenshot (1437).png" alt="GIF Creator — frame grid and settings panel"></div>
+</div>
+<div style="padding:20px 10vw 40px;display:flex;gap:16px;align-items:flex-start;">
+  <span class="ann-num">Frame grid + settings</span>
+  <p class="ann-text">Frames on the left, controls on the right. Drag to reorder, set delay, pick motion and blend — everything visible at once.</p>
+</div>
+<div style="padding:0 10vw;margin-top:24px;">
+  <div class="screen-wrap"><img src="/uploads/Screenshot (1438).png" alt="GIF Creator — Wipe + Blur Fade selected"></div>
+</div>
+<div style="padding:20px 10vw 40px;display:flex;gap:16px;align-items:flex-start;">
+  <span class="ann-num">Wipe + Blur Fade</span>
+  <p class="ann-text">Motion and blend modes are independent — combine any transition with any blend for fine control over how frames cut between each other.</p>
+</div>
+<div style="padding:0 10vw;margin-top:24px;">
+  <div class="screen-wrap"><img src="/uploads/Screenshot (1439).png" alt="GIF Creator — live preview playing"></div>
+</div>
+<div style="padding:20px 10vw 80px;display:flex;gap:16px;align-items:flex-start;">
+  <span class="ann-num">Live preview</span>
+  <p class="ann-text">Preview plays inside the tool before export — no guessing what the output will look like. Slide Right + Fade running at 500ms delay.</p>
+</div>
+
+<div class="divider"></div>
+
+<!-- MD Converter -->
+<div style="padding:80px 10vw 60px;">
+  <div class="two-col" style="align-items:flex-start;">
+    <div style="flex:0 0 auto;width:220px;"></div>
+    <div style="flex:1;max-width:640px;">
+      <h3 style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#ededf0;letter-spacing:-.01em;margin-bottom:12px;">MD Converter</h3>
+      <p style="font-family:'Syne',sans-serif;font-size:15px;color:rgba(237,237,240,.5);line-height:1.85;text-wrap:pretty;">Drop a PPTX or PDF, configure your output with toggle chips (label slides, include speaker notes, save images, run OCR), and get clean structured Markdown out the other side. Built because every online converter either mangled the formatting or wanted you to create an account first.</p>
+    </div>
+  </div>
+</div>
+<div style="padding:0 10vw;">
+  <div class="screen-wrap"><img src="/uploads/Screenshot (1435).png" alt="MD Converter — empty state with toggle chips"></div>
+</div>
+<div style="padding:20px 10vw 40px;display:flex;gap:16px;align-items:flex-start;">
+  <span class="ann-num">Toggle chips</span>
+  <p class="ann-text">Chips replace dropdowns and checkboxes — options are tactile, scannable, and don't require reading. Active state is obvious at a glance.</p>
+</div>
+<div style="padding:0 10vw;margin-top:24px;">
+  <div class="screen-wrap"><img src="/uploads/Screenshot (1436).png" alt="MD Converter — Done badge and download button"></div>
+</div>
+<div style="padding:20px 10vw 80px;display:flex;gap:16px;align-items:flex-start;">
+  <span class="ann-num">Done</span>
+  <p class="ann-text">Green "Done" badge, word count, file size — enough feedback to confirm the conversion worked without cluttering the interface.</p>
+</div>
+
+<div class="divider"></div>
+
+<!-- Design -->
+<div id="sec-design" style="padding:100px 10vw;">
+  <div class="two-col" style="align-items:flex-start;">
+    <div style="flex:0 0 auto;width:220px;">
+      <p class="section-label">Design</p>
+    </div>
+    <div style="flex:1;max-width:640px;display:flex;flex-direction:column;gap:20px;">
+      <p style="font-family:'Syne',sans-serif;font-size:16px;color:rgba(237,237,240,.5);line-height:1.85;text-wrap:pretty;">The core design goal was to make each tool feel immediate. You open it, you use it, you're done. No loading screens, no modals asking you to create an account, no upsell banners.</p>
+      <p style="font-family:'Syne',sans-serif;font-size:16px;color:rgba(237,237,240,.5);line-height:1.85;text-wrap:pretty;">Navigation lives in a persistent sidebar; each tool gets its own full panel. Typography pairs Syne for headings with Geist Mono for labels and interface copy — a combination that feels utilitarian without being cold. The warm dark sidebar with a terracotta accent gives the suite a personality that most developer tools skip entirely.</p>
+      <p style="font-family:'Syne',sans-serif;font-size:16px;color:rgba(237,237,240,.5);line-height:1.85;text-wrap:pretty;">Toggle chips replace dropdowns and checkboxes wherever possible, keeping options tactile and scannable at a glance. Light and dark modes are fully supported throughout.</p>
+      <!-- Design principles -->
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:8px;">
+        <div style="display:flex;gap:14px;align-items:flex-start;padding:16px 20px;border:1px solid rgba(232,84,26,.12);border-radius:8px;background:rgba(232,84,26,.04);">
+          <span style="font-family:'Space Mono',monospace;font-size:10px;color:#e8541a;letter-spacing:.1em;flex-shrink:0;margin-top:2px;">01</span>
+          <p style="font-family:'Syne',sans-serif;font-size:14px;color:rgba(237,237,240,.55);line-height:1.7;">Every micro-decision — drag-and-drop input, per-file status badges, real-time previews, the orange accent on active states — was made to reduce the gap between "I need this done" and "it's done."</p>
+        </div>
+        <div style="display:flex;gap:14px;align-items:flex-start;padding:16px 20px;border:1px solid rgba(232,84,26,.12);border-radius:8px;background:rgba(232,84,26,.04);">
+          <span style="font-family:'Space Mono',monospace;font-size:10px;color:#e8541a;letter-spacing:.1em;flex-shrink:0;margin-top:2px;">02</span>
+          <p style="font-family:'Syne',sans-serif;font-size:14px;color:rgba(237,237,240,.55);line-height:1.7;">The entire suite ships as a single HTML file with no build process. That constraint was deliberate — it makes the project completely portable, instantly deployable, and maintenance-free.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- Reflection -->
+<div id="sec-reflection" style="padding:100px 10vw 60px;">
+  <div class="two-col" style="align-items:flex-start;">
+    <div style="flex:0 0 auto;width:220px;">
+      <p class="section-label">What I Learned</p>
+    </div>
+    <div style="flex:1;max-width:640px;display:flex;flex-direction:column;gap:20px;">
+      <p style="font-family:'Syne',sans-serif;font-size:16px;color:rgba(237,237,240,.5);line-height:1.85;text-wrap:pretty;">The biggest challenge wasn't any single tool — it was making five distinct tools feel like one coherent product. Building each in isolation first, getting it right on its own terms, then integrating them under a shared layout kept quality high and prevented one tool's quirks from bleeding into the others.</p>
+      <p style="font-family:'Syne',sans-serif;font-size:16px;color:rgba(237,237,240,.5);line-height:1.85;text-wrap:pretty;">The Mass Crop tool required the most UX thinking. The challenge wasn't the crop itself — it was making a multi-image workflow feel effortless. The three-step linear flow, the thumbnail strip for context, the live dimension readout, and the single "Apply Crop to All Images" action all exist to make what is technically a complex batch operation feel like a single gesture.</p>
+      <blockquote style="border-left:2px solid #e8541a;padding-left:20px;margin:8px 0;">
+        <p style="font-family:'Syne',sans-serif;font-size:18px;font-style:italic;color:rgba(237,237,240,.65);line-height:1.65;">The best tools get out of the way. Every time I was tempted to add a feature or surface more options, the right call was almost always restraint.</p>
+      </blockquote>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+
+<!-- Next project end-card -->
+<div style="padding:120px 10vw;display:flex;flex-direction:column;align-items:center;text-align:center;gap:32px;border-top:1px solid rgba(255,255,255,0.06);">
+  <p style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:rgba(237,237,240,.25);">Back to first</p>
+  <a href="/recall.html" style="font-family:'Syne',sans-serif;font-size:clamp(48px,8vw,110px);font-weight:800;color:#ededf0;text-decoration:none;letter-spacing:-.03em;line-height:.92;display:block;transition:color .3s;" onmouseenter="this.style.color='#2dd4bf'" onmouseleave="this.style.color='#ededf0'">Recall →</a>
+  <p style="font-family:'Syne',sans-serif;font-size:14px;color:rgba(237,237,240,.25);">Click to continue</p>
+</div>
+
+<!-- Footer -->
+<footer style="border-top:1px solid rgba(255,255,255,0.06);padding:48px 10vw;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:24px;">
+  <p style="font-family:'Syne',sans-serif;font-size:13px;color:rgba(237,237,240,.2);">© 2026 Shivam Gairola</p>
+  <div style="display:flex;gap:28px;">
+    <a href="mailto:sgairola7@gmail.com" style="font-family:'Syne',sans-serif;font-size:13px;color:rgba(237,237,240,.3);text-decoration:none;letter-spacing:.08em;transition:color .2s;" onmouseenter="this.style.color='#e8541a'" onmouseleave="this.style.color='rgba(237,237,240,.3)'">Email</a>
+    <a href="https://www.linkedin.com/in/shivam-gairola" target="_blank" style="font-family:'Syne',sans-serif;font-size:13px;color:rgba(237,237,240,.3);text-decoration:none;letter-spacing:.08em;transition:color .2s;" onmouseenter="this.style.color='#e8541a'" onmouseleave="this.style.color='rgba(237,237,240,.3)'">LinkedIn</a>
+  </div>
+</footer>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  componentDidMount() {
+    // Page wipe
+    const wipe = document.getElementById('page-wipe');
+    if (wipe) {
+      wipe.style.transform = 'translateX(0)';
+      wipe.style.transition = 'none';
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        wipe.style.transition = 'transform 0.42s cubic-bezier(0.76,0,0.24,1)';
+        wipe.style.transform = 'translateX(100%)';
+      }));
+      document.addEventListener('click', (e) => {
+        const a = e.target.closest('a[href]');
+        if (!a) return;
+        const href = a.getAttribute('href');
+        if (!href || href.startsWith('#') || href.startsWith('mailto') || href.startsWith('http') || a.target === '_blank') return;
+        e.preventDefault();
+        wipe.style.transform = 'translateX(0)';
+        setTimeout(() => { window.location.href = href; }, 420);
+      });
+    }
+
+    // Reading progress
+    const prog = document.getElementById('read-progress');
+    if (prog) window.addEventListener('scroll', () => {
+      prog.style.width = Math.min(window.scrollY / (document.body.scrollHeight - window.innerHeight) * 100, 100) + '%';
+    }, { passive: true });
+
+    // Chapter nav
+    const sections = ['sec-why','sec-suite','sec-design','sec-reflection'];
+    const chItems = document.querySelectorAll('#chapter-nav .ch-item');
+    chItems.forEach(item => item.addEventListener('click', () => {
+      const t = document.getElementById(item.dataset.target);
+      if (t) window.scrollTo({ top: t.offsetTop - 100, behavior: 'smooth' });
+    }));
+    const ioChap = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) { const idx = sections.indexOf(e.target.id); chItems.forEach((it,i) => it.classList.toggle('active', i===idx)); }});
+    }, { threshold: 0.2 });
+    sections.forEach(id => { const el = document.getElementById(id); if (el) ioChap.observe(el); });
+
+    // Nav scroll backdrop
+    const nav = document.getElementById('fk-nav');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 40) {
+        nav.style.background = 'rgba(5,5,8,0.85)';
+        nav.style.borderColor = 'rgba(232,84,26,0.25)';
+      } else {
+        nav.style.background = 'rgba(5,5,8,0)';
+        nav.style.borderColor = 'rgba(232,84,26,0.18)';
+      }
+    }, { passive: true });
+
+    // Mobile menu
+    const mob = document.getElementById('mob-menu');
+    document.getElementById('hamburger').addEventListener('click', () => mob.classList.add('open'));
+    document.getElementById('mob-close').addEventListener('click', () => mob.classList.remove('open'));
+    document.getElementById('mob-backdrop').addEventListener('click', () => mob.classList.remove('open'));
+  }
+}
+</script>
+</body>
+</html>
