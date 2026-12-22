@@ -4,206 +4,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Underwater Swim · Shivam Gairola</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Space+Grotesk:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<meta name="description" content="Dive, drift and follow the school.">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/chrome.css">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { width: 100%; height: 100%; overflow: hidden; background: #050508; }
-  body { font-family: "Space Grotesk", system-ui, sans-serif; color: #e6eefb; -webkit-font-smoothing: antialiased; }
+  body { font-family: "Mona Sans", system-ui, sans-serif; color: #e6eefb; -webkit-font-smoothing: antialiased; }
   canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
   a { color: inherit; text-decoration: none; }
   ul { list-style: none; }
 
-  nav {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 10;
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 28px 10vw;
-    background: transparent;
-    border-bottom: 1px solid transparent;
-  }
-
-  .brand { display: inline-flex; align-items: center; gap: 12px; font-family: "Orbitron", system-ui, sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #fff; }
-  .logo { flex: none; width: 32px; height: 32px; }
-  .logo .la { fill: #58c3d8; }
-  .logo .lb { fill: #f0a850; }
-
-  .links { display: flex; align-items: center; gap: clamp(22px, 3vw, 40px); }
-  .links > a, .dd-btn { font: inherit; font-size: 13px; font-weight: 300; line-height: inherit; letter-spacing: 0.08em; color: #7d8aa0; background: none; border: 0; padding: 0; cursor: pointer; transition: color 0.4s; }
-  .links > a:hover, .dd-btn:hover, .dd.open .dd-btn, .dd-btn.on { color: #e6eefb; }
-
-  .dd { position: relative; display: flex; align-items: center; }
-
-  .dd-menu {
-    position: absolute;
-    top: calc(100% + 22px);
-    right: -18px;
-    width: 292px;
-    padding: 8px;
-    list-style: none;
-    border-radius: 18px;
-    background: linear-gradient(160deg, rgba(22, 24, 52, 0.72), rgba(8, 8, 24, 0.82));
-    backdrop-filter: blur(22px) saturate(160%);
-    -webkit-backdrop-filter: blur(22px) saturate(160%);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(-8px) scale(0.98);
-    transform-origin: top right;
-    transition: opacity 0.35s cubic-bezier(.2,.7,.2,1), transform 0.4s cubic-bezier(.2,.7,.2,1), visibility 0.35s;
-  }
-
-  .dd-menu::before { content: ""; position: absolute; left: 0; right: 0; top: -24px; height: 24px; }
-  .dd-menu::after {
-    content: "";
-    position: absolute;
-    top: -6px;
-    right: 44px;
-    width: 11px;
-    height: 11px;
-    background: rgba(22, 24, 52, 0.9);
-    border-left: 1px solid rgba(255, 255, 255, 0.14);
-    border-top: 1px solid rgba(255, 255, 255, 0.14);
-    transform: rotate(45deg);
-  }
-
-  .dd.open .dd-menu, .dd:hover .dd-menu, .dd:focus-within .dd-menu { opacity: 1; visibility: visible; transform: none; }
-
-  .dd-menu a {
-    position: relative;
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    align-items: center;
-    column-gap: 14px;
-    padding: 12px 14px;
-    border-radius: 12px;
-    color: #e6eefb;
-    transition: background 0.3s cubic-bezier(.2,.7,.2,1);
-  }
-
-  .dd-menu a::after { display: none; }
-  .dd-menu a:hover, .dd-menu a:focus-visible { background: rgba(255, 255, 255, 0.07); color: #ffffff; outline: none; }
-
-  .dd-n {
-    display: grid;
-    place-items: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    font-size: 11px;
-    letter-spacing: 0.08em;
-    color: #58c3d8;
-    background: rgba(88, 195, 216, 0.1);
-    border: 1px solid rgba(88, 195, 216, 0.28);
-  }
-
-  .dd-t { display: block; font-size: 14px; font-weight: 500; letter-spacing: 0.04em; }
-  .dd-d { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 300; letter-spacing: 0.02em; color: #8a97ad; }
-  .dd-go { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; opacity: 0; transform: translateX(-6px); transition: opacity 0.3s, transform 0.3s cubic-bezier(.2,.7,.2,1); }
-  .dd-menu a:hover .dd-go, .dd-menu a:focus-visible .dd-go { opacity: 0.8; transform: none; }
-
-
   .hint { position: fixed; left: 0; right: 0; bottom: 28px; z-index: 5; text-align: center; font-size: 11px; font-weight: 300; letter-spacing: 0.3em; text-transform: uppercase; color: rgba(125, 138, 160, 0.7); pointer-events: none; }
-
-  .links > a, .dd-btn { color: rgba(255, 255, 255, 0.82); text-shadow: 0 1px 12px rgba(2, 20, 40, 0.55); }
-  .links > a:hover, .dd-btn:hover, .dd.open .dd-btn, .dd-btn.on { color: #fff; }
   .hint { color: rgba(255, 255, 255, 0.78); text-shadow: 0 1px 12px rgba(2, 20, 40, 0.6); }
   body::before { content: ""; position: fixed; left: 0; right: 0; top: 0; height: 120px; z-index: 3; pointer-events: none; background: linear-gradient(to bottom, rgba(2, 34, 62, 0.5), transparent); }
   body::after { content: ""; position: fixed; inset: 0; z-index: 3; pointer-events: none; background: radial-gradient(ellipse at 50% 46%, transparent 52%, rgba(0, 6, 14, 0.6) 100%); }
-  .toast { position: fixed; left: 0; right: 0; top: 42%; z-index: 4; text-align: center; pointer-events: none; opacity: 0; font-family: "Orbitron", system-ui, sans-serif; font-size: clamp(14px, 2.2vw, 26px); letter-spacing: 0.5em; text-transform: uppercase; color: #fff; text-shadow: 0 0 30px rgba(120, 230, 240, 0.7); }
-  .toast small { display: block; margin-top: 14px; font-family: "Space Grotesk", system-ui, sans-serif; font-size: 11px; font-weight: 300; letter-spacing: 0.34em; color: rgba(230, 245, 255, 0.75); }
+  .toast { position: fixed; left: 0; right: 0; top: 42%; z-index: 4; text-align: center; pointer-events: none; opacity: 0; font-family: "Mona Sans", system-ui, sans-serif; font-size: clamp(14px, 2.2vw, 26px); letter-spacing: 0.5em; text-transform: uppercase; color: #fff; text-shadow: 0 0 30px rgba(120, 230, 240, 0.7); }
+  .toast small { display: block; margin-top: 14px; font-family: "Mona Sans", system-ui, sans-serif; font-size: 11px; font-weight: 300; letter-spacing: 0.34em; color: rgba(230, 245, 255, 0.75); }
   .toast.show { animation: toast 3.6s ease both; }
   @keyframes toast { 0% { opacity: 0; transform: translateY(10px); filter: blur(8px); } 22% { opacity: 1; transform: none; filter: blur(0); } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-8px); filter: blur(6px); } }
   #fish { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
   .hud { position: fixed; left: 10vw; bottom: 34px; z-index: 5; display: flex; align-items: center; gap: 18px; pointer-events: none; }
-  .depth { display: flex; align-items: baseline; gap: 6px; font-family: "Orbitron", system-ui, sans-serif; color: #fff; }
+  .depth { display: flex; align-items: baseline; gap: 6px; font-family: "Mona Sans", system-ui, sans-serif; color: #fff; }
   .depth b { font-size: clamp(30px, 4vw, 52px); font-weight: 700; letter-spacing: 0.04em; min-width: 3ch; text-align: right; }
   .depth span { font-size: 13px; letter-spacing: 0.2em; color: #58c3d8; }
   .zone { font-size: 11px; font-weight: 300; letter-spacing: 0.28em; text-transform: uppercase; color: rgba(230, 238, 251, 0.75); }
   .gauge { position: relative; width: 2px; height: 54px; background: rgba(255, 255, 255, 0.16); border-radius: 2px; overflow: hidden; }
   .gauge i { position: absolute; inset: 0; background: linear-gradient(to bottom, #58c3d8, #f0a850); transform-origin: top; transform: scaleY(0); }
   @media (max-width: 640px) { .hud { left: 6vw; } .zone { display: none; } }
-
-  /* ---------- nav: contrast + mobile menu ---------- */
-  .burger { display: none; }
-  .brand { white-space: nowrap; position: relative; z-index: 12; }
-
-  @media (max-width: 860px) { nav .dd { display: none; } }
-
-  @media (max-width: 860px) {
-    nav, nav.scrolled { padding-left: 6vw; padding-right: 6vw; }
-    nav.scrolled { padding-top: 12px; padding-bottom: 12px; }
-
-    .burger {
-      position: relative;
-      z-index: 12;
-      display: inline-flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 6px;
-      width: 40px; height: 40px;
-      padding: 0 9px;
-      border: 0;
-      background: none;
-      color: #e6eefb;
-      cursor: pointer;
-    }
-    nav.on-light .burger { color: #0d1a33; }
-    .burger i { display: block; height: 1.5px; background: currentColor; transition: transform 0.4s, opacity 0.3s; }
-    nav.menu-open .burger { color: #ffffff; }
-    nav.menu-open .brand span { color: #ffffff; }
-    nav.menu-open .burger i:first-child { transform: translateY(3.75px) rotate(45deg); }
-    nav.menu-open .burger i:last-child { transform: translateY(-3.75px) rotate(-45deg); }
-    nav.menu-open, nav.menu-open.scrolled { backdrop-filter: none; -webkit-backdrop-filter: none; background: transparent; border-bottom-color: transparent; }
-
-    nav .links {
-      --ink: #e6eefb;
-      --muted: #e6eefb;
-      position: fixed;
-      inset: 0;
-      z-index: 11;
-      flex-direction: column;
-      align-items: flex-start;
-      justify-content: center;
-      gap: 4px;
-      padding: 0 10vw;
-      overflow-y: auto;
-      background: rgba(5, 5, 16, 0.95);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity 0.4s, visibility 0.4s;
-    }
-    nav .links.reveal { animation: none; filter: none; transform: none; }
-    nav > div.reveal:first-child { position: relative; z-index: 12; }
-    nav.menu-open .links { opacity: 1; visibility: visible; }
-
-    nav .links > a, nav .links .dd-btn { padding: 8px 0; font-size: clamp(28px, 8vw, 40px); font-weight: 300; letter-spacing: 0.02em; color: #e6eefb; }
-    nav .links > a::after { display: none; }
-    .dd { display: block; width: 100%; }
-    .dd-btn { pointer-events: none; opacity: 0.55; font-size: clamp(14px, 4vw, 16px) !important; letter-spacing: 0.3em !important; text-transform: uppercase; }
-    .dd-menu {
-      position: static;
-      width: auto;
-      margin-top: 6px;
-      padding: 0;
-      border: 0;
-      background: none;
-      box-shadow: none;
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
-      opacity: 1;
-      visibility: visible;
-      transform: none;
-    }
-    .dd-menu::before, .dd-menu::after { display: none; }
-    .dd-menu a { padding: 10px 0; }
-    .dd-menu a:hover { background: none; }
-    .dd-go { display: none; }
-  }
-
 
   /* ---------- cinematic layer ---------- */
   :root { --bar: 0px; }
@@ -215,27 +43,24 @@
   .grain { position: fixed; inset: -50%; z-index: 6; pointer-events: none; opacity: .11; mix-blend-mode: overlay; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); animation: grain .8s steps(1) infinite; }
   @keyframes grain { 0% { transform: translate(0, 0); } 17% { transform: translate(-4%, 3%); } 34% { transform: translate(3%, -5%); } 51% { transform: translate(-6%, -2%); } 68% { transform: translate(5%, 4%); } 85% { transform: translate(-2%, 6%); } }
 
-  .slate { position: fixed; inset: 0; z-index: 12; display: grid; place-items: center; background: #000; text-align: center; pointer-events: none; animation: slate 5.4s ease forwards; }
-  .slate small { display: block; font-size: 11px; font-weight: 300; letter-spacing: 0.5em; text-transform: uppercase; color: rgba(190, 215, 228, 0.7); opacity: 0; animation: slateIn 1.8s ease 0.5s forwards; }
-  .slate h1 { margin-top: 22px; font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-weight: 400; font-size: clamp(40px, 7vw, 108px); letter-spacing: 0.04em; color: #eaf3f7; opacity: 0; filter: blur(12px); animation: slateTitle 2.4s cubic-bezier(.2, .7, .2, 1) 0.9s forwards; }
+  .slate { position: fixed; inset: 0; z-index: 12; display: grid; place-items: center; background: #000; text-align: center; animation: slate 2s ease forwards; }
+  .slate small { display: block; font-size: 11px; font-weight: 300; letter-spacing: 0.5em; text-transform: uppercase; color: rgba(190, 215, 228, 0.7); opacity: 0; animation: slateIn 0.6s ease 0.1s forwards; }
+  .slate .slate__title { margin-top: 22px; font-family: "Mona Sans", Georgia, serif; font-style: italic; font-weight: 400; font-size: clamp(40px, 7vw, 108px); letter-spacing: 0.04em; color: #eaf3f7; opacity: 0; filter: blur(12px); animation: slateTitle 0.9s cubic-bezier(.2, .7, .2, 1) 0.15s forwards; }
   @keyframes slateIn { to { opacity: 1; } }
   @keyframes slateTitle { to { opacity: 1; filter: blur(0); } }
-  @keyframes slate { 0%, 62% { opacity: 1; visibility: visible; } 100% { opacity: 0; visibility: hidden; } }
+  @keyframes slate { 0%, 70% { opacity: 1; visibility: visible; } 100% { opacity: 0; visibility: hidden; } }
 
-  nav { animation: navIn 2s ease 4s both; }
-  @keyframes navIn { from { opacity: 0; } to { opacity: 1; } }
-
-  .depth b { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 400; font-size: clamp(36px, 4.6vw, 64px); letter-spacing: 0.01em; min-width: 3ch; }
-  .depth span { font-family: "Space Grotesk", system-ui, sans-serif; font-size: 11px; letter-spacing: 0.3em; color: rgba(190, 220, 232, 0.75); text-transform: uppercase; }
+  .depth b { font-family: "Mona Sans", Georgia, serif; font-weight: 400; font-size: clamp(36px, 4.6vw, 64px); letter-spacing: 0.01em; min-width: 3ch; }
+  .depth span { font-family: "Mona Sans", system-ui, sans-serif; font-size: 11px; letter-spacing: 0.3em; color: rgba(190, 220, 232, 0.75); text-transform: uppercase; }
   .zone { font-size: 10.5px; letter-spacing: 0.4em; color: rgba(214, 232, 240, 0.65); }
   .gauge { width: 1px; height: 46px; background: rgba(255, 255, 255, 0.18); }
   .gauge i { background: linear-gradient(to bottom, rgba(190, 225, 235, .9), rgba(240, 190, 120, .9)); }
 
-  .toast { top: 41%; font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-weight: 400; text-transform: none; letter-spacing: 0.06em; font-size: clamp(34px, 5.4vw, 78px); text-shadow: 0 0 40px rgba(130, 220, 235, 0.35); }
-  .toast small { margin-top: 20px; font-family: "Space Grotesk", system-ui, sans-serif; font-style: normal; font-size: 10.5px; letter-spacing: 0.5em; text-transform: uppercase; }
+  .toast { top: 41%; font-family: "Mona Sans", Georgia, serif; font-style: italic; font-weight: 400; text-transform: none; letter-spacing: 0.06em; font-size: clamp(34px, 5.4vw, 78px); text-shadow: 0 0 40px rgba(130, 220, 235, 0.35); }
+  .toast small { margin-top: 20px; font-family: "Mona Sans", system-ui, sans-serif; font-style: normal; font-size: 10.5px; letter-spacing: 0.5em; text-transform: uppercase; }
   .toast small::before { content: ""; display: block; width: 46px; height: 1px; margin: 0 auto 18px; background: rgba(210, 235, 245, 0.55); }
 
-  .hint { bottom: calc(var(--bar) * .5 - 6px); font-size: 10px; letter-spacing: 0.42em; color: rgba(210, 228, 238, 0.7); animation: hintOut 1.6s ease 11s forwards; }
+  .hint { bottom: calc(var(--bar) * .5 - 6px); font-size: 10px; letter-spacing: 0.42em; color: rgba(210, 228, 238, 0.7); animation: hintOut 1.6s ease 9s forwards; }
   @keyframes hintOut { to { opacity: 0; } }
   .hud { bottom: calc(var(--bar) * .5 - 22px); }
   body::before { height: 150px; background: linear-gradient(to bottom, rgba(0, 8, 18, 0.5), transparent); }
@@ -245,40 +70,66 @@
     .hint { bottom: 92px; padding: 0 7vw; font-size: 9.5px; letter-spacing: 0.22em; line-height: 1.8; }
   }
 </style>
+<link rel="stylesheet" href="../assets/css/experiment.css">
+<script>(function(d){d.classList.add('js');setTimeout(function(){if(!d.classList.contains('ready'))d.classList.remove('js')},4000)})(document.documentElement)</script>
+<script defer src="../assets/js/site.js"></script>
 </head>
 <body>
 
-<nav>
-  <a class="brand" href="../index.html" aria-label="Shivam Gairola, home">
-    <svg class="logo" viewBox="6 6 52 52" aria-hidden="true">
-      <path class="la" d="M32 10A14 14 0 0 0 32 38Z"/>
-      <path class="lb" d="M32 26A14 14 0 0 1 32 54Z"/>
-    </svg>
-    <span>Shivam</span>
-  </a>
-  <div class="links" id="nav-links">
-    <a href="../index.html#company">Company</a>
-    <a href="../index.html#personal">Personal</a>
-    <div class="dd">
-      <button type="button" class="dd-btn on" aria-haspopup="true" aria-expanded="false" aria-controls="dd-experiments">Experiments</button>
-      <ul class="dd-menu" id="dd-experiments">
-        <li><a href="void-smoke.html"><span class="dd-n">01</span><span><span class="dd-t">Void Smoke</span><span class="dd-d">Interactive fluid simulation</span></span></a></li>
-        <li><a aria-current="page" href="underwater-swim.html"><span class="dd-n">02</span><span><span class="dd-t">Underwater Swim</span><span class="dd-d">Dive, drift and follow the school</span></span></a></li>
-      </ul>
-    </div>
+<!-- chrome:start -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" data-nav data-state="clear">
+  <a class="nav__brand" href="../index.html"><svg class="logo" viewBox="17 9 30 46" aria-hidden="true" focusable="false"><path class="logo__a" d="M32 10A14 14 0 0 0 32 38Z"/><path class="logo__b" d="M32 26A14 14 0 0 1 32 54Z"/></svg><span>Shivam Gairola</span></a>
+  <nav class="nav__links" aria-label="Main">
+    <a href="../index.html#work">Work</a>
     <a href="../about.html">About</a>
+    <div class="nav__dd" data-dd>
+      <button type="button" class="nav__dd-btn" aria-expanded="false" aria-controls="nav-experiments">Experiments</button>
+      <ul class="nav__dd-menu" id="nav-experiments"><li><a href="../experiments/void-smoke.html"><strong>Void Smoke</strong><span>Push coloured smoke around the screen.</span></a></li><li><a href="../experiments/underwater-swim.html" aria-current="page"><strong>Underwater Swim</strong><span>Dive, drift and follow the school.</span></a></li></ul>
+    </div>
+    <a href="../index.html#contact">Contact</a>
+  </nav>
+  <button type="button" class="nav__menu-btn" data-menu-open aria-haspopup="dialog">Menu</button>
+</header>
+<dialog class="menu" data-menu aria-label="Menu">
+  <div class="menu__top">
+    <a class="nav__brand" href="../index.html"><svg class="logo" viewBox="17 9 30 46" aria-hidden="true" focusable="false"><path class="logo__a" d="M32 10A14 14 0 0 0 32 38Z"/><path class="logo__b" d="M32 26A14 14 0 0 1 32 54Z"/></svg><span>Shivam Gairola</span></a>
+    <button type="button" class="menu__close" data-menu-close>Close</button>
   </div>
-  <button type="button" class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><i></i><i></i></button>
-</nav>
+  <ul class="menu__main">
+    <li><a href="../index.html#work">Work</a></li>
+    <li><a href="../about.html">About</a></li>
+    <li><a href="../index.html#contact">Contact</a></li>
+  </ul>
+  <p class="menu__label">Experiments</p>
+  <ul class="menu__sub"><li><a href="../experiments/void-smoke.html">Void Smoke</a></li><li><a href="../experiments/underwater-swim.html">Underwater Swim</a></li></ul>
+</dialog>
+<!-- chrome:end -->
+<main id="main" tabindex="-1">
+<h1 class="sr-only">Underwater Swim</h1>
 
 
 
 <canvas id="c"></canvas>
 <canvas id="fish"></canvas>
+</main>
 <div class="bar top"></div><div class="bar bot"></div>
 <div class="grain"></div>
-<div class="slate"><div><small>An interactive short</small><h1>Underwater Swim</h1></div></div>
+<div class="slate"><div><small>An interactive short</small><p class="slate__title">Underwater Swim</p></div></div>
 
+<script>
+(() => {
+  // Removed by timer as well as by animation, so a stalled animation cannot leave a black page.
+  const slate = document.querySelector('.slate');
+  const events = ['pointerdown', 'keydown'];
+  const done = () => {
+    slate.remove();
+    events.forEach((type) => window.removeEventListener(type, done, true));
+  };
+  events.forEach((type) => window.addEventListener(type, done, true));
+  window.setTimeout(done, 2000);
+})();
+</script>
 <div class="toast" id="toast"></div>
 <div class="hud" aria-live="off">
   <div class="depth"><b id="m">0</b><span>m</span></div>
@@ -287,15 +138,6 @@
 </div>
 <p class="hint">Move to look around &middot; Click to dive deeper &middot; Scroll to rise or sink</p>
 
-<script>
-document.querySelectorAll('.dd').forEach((dd) => {
-  const btn = dd.querySelector('.dd-btn');
-  const setOpen = (open) => { dd.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open)); };
-  btn.addEventListener('click', (e) => { e.stopPropagation(); setOpen(!dd.classList.contains('open')); });
-  document.addEventListener('click', (e) => { if (!dd.contains(e.target)) setOpen(false); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { setOpen(false); btn.focus(); } });
-});
-</script>
 <script>
 (() => {
   const canvas = document.getElementById('c');
@@ -554,8 +396,8 @@ void main(){
     ripple(x, y);
     fall(x, y);
   }
-  window.addEventListener('mousedown', (e) => { if (e.target.closest('nav')) return; dive(e.clientX, e.clientY); });
-  window.addEventListener('touchstart', (e) => { const t = e.touches[0]; onMove(t.clientX, t.clientY); dive(t.clientX, t.clientY); }, { passive: true });
+  window.addEventListener('mousedown', (e) => { if (e.target.closest('header, dialog')) return; dive(e.clientX, e.clientY); });
+  window.addEventListener('touchstart', (e) => { if (e.target.closest('header, dialog')) return; const t = e.touches[0]; onMove(t.clientX, t.clientY); dive(t.clientX, t.clientY); }, { passive: true });
   window.addEventListener('wheel', (e) => { userDove = true; depthT = clamp(depthT + e.deltaY * .0005, 0, 1); }, { passive: true });
   window.addEventListener('keydown', (e) => {
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
@@ -1789,6 +1631,8 @@ void main(){
   window.addEventListener('resize', () => { buildFloor(); });
 
   function frame(now) {
+    // Pause while the tab is hidden and pick up again when it returns.
+    if (document.hidden) { document.addEventListener('visibilitychange', () => requestAnimationFrame(frame), { once: true }); return; }
     const dt = Math.min((now - last) / 1000, .05); last = now;
     const t = (now - t0) / 1000;
     frameNo++;

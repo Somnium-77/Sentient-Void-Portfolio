@@ -1,0 +1,16 @@
+/* Title and HUD styling for the two experiments. The simulations are untouched. */
+
+body { font-family: "Mona Sans", system-ui, sans-serif; }
+.nav { text-shadow: 0 1px 12px rgba(2, 20, 40, 0.6); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { text-shadow: none; }
+
+.hint { font-size: 14px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--on-dark); text-shadow: 0 1px 10px rgba(5, 5, 8, 0.9); }
+.depth b, .toast { font-family: "Mona Sans", system-ui, sans-serif; font-style: normal; font-weight: 620; font-stretch: 115%; letter-spacing: -0.02em; }
+.depth span, .zone, .toast small, .slate small { font-family: "Mona Sans", system-ui, sans-serif; font-size: 14px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+.slate .slate__title { font-family: "Mona Sans", system-ui, sans-serif; font-style: normal; font-weight: 620; font-stretch: 115%; letter-spacing: -0.03em; }
+.slate { cursor: pointer; }
+
+@media (max-width: 640px) {
+  .hint { font-size: 13px; }
+}

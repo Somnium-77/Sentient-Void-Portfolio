@@ -4,225 +4,63 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Void Smoke · Shivam Gairola</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Space+Grotesk:wght@300;400;500&display=swap" rel="stylesheet">
+<meta name="description" content="Push coloured smoke around the screen.">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/chrome.css">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { width: 100%; height: 100%; overflow: hidden; background: #050508; }
-  body { font-family: "Space Grotesk", system-ui, sans-serif; color: #e6eefb; -webkit-font-smoothing: antialiased; }
+  body { font-family: "Mona Sans", system-ui, sans-serif; color: #e6eefb; -webkit-font-smoothing: antialiased; }
   canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
   a { color: inherit; text-decoration: none; }
   ul { list-style: none; }
 
-  nav {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 10;
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 28px 10vw;
-    background: transparent;
-    border-bottom: 1px solid transparent;
-  }
-
-  .brand { display: inline-flex; align-items: center; gap: 12px; font-family: "Orbitron", system-ui, sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #fff; }
-  .logo { flex: none; width: 32px; height: 32px; }
-  .logo .la { fill: #58c3d8; }
-  .logo .lb { fill: #f0a850; }
-
-  .links { display: flex; align-items: center; gap: clamp(22px, 3vw, 40px); }
-  .links > a, .dd-btn { font: inherit; font-size: 13px; font-weight: 300; line-height: inherit; letter-spacing: 0.08em; color: #7d8aa0; background: none; border: 0; padding: 0; cursor: pointer; transition: color 0.4s; }
-  .links > a:hover, .dd-btn:hover, .dd.open .dd-btn, .dd-btn.on { color: #e6eefb; }
-
-  .dd { position: relative; display: flex; align-items: center; }
-
-  .dd-menu {
-    position: absolute;
-    top: calc(100% + 22px);
-    right: -18px;
-    width: 292px;
-    padding: 8px;
-    list-style: none;
-    border-radius: 18px;
-    background: linear-gradient(160deg, rgba(22, 24, 52, 0.72), rgba(8, 8, 24, 0.82));
-    backdrop-filter: blur(22px) saturate(160%);
-    -webkit-backdrop-filter: blur(22px) saturate(160%);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(-8px) scale(0.98);
-    transform-origin: top right;
-    transition: opacity 0.35s cubic-bezier(.2,.7,.2,1), transform 0.4s cubic-bezier(.2,.7,.2,1), visibility 0.35s;
-  }
-
-  .dd-menu::before { content: ""; position: absolute; left: 0; right: 0; top: -24px; height: 24px; }
-  .dd-menu::after {
-    content: "";
-    position: absolute;
-    top: -6px;
-    right: 44px;
-    width: 11px;
-    height: 11px;
-    background: rgba(22, 24, 52, 0.9);
-    border-left: 1px solid rgba(255, 255, 255, 0.14);
-    border-top: 1px solid rgba(255, 255, 255, 0.14);
-    transform: rotate(45deg);
-  }
-
-  .dd.open .dd-menu, .dd:hover .dd-menu, .dd:focus-within .dd-menu { opacity: 1; visibility: visible; transform: none; }
-
-  .dd-menu a {
-    position: relative;
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    align-items: center;
-    column-gap: 14px;
-    padding: 12px 14px;
-    border-radius: 12px;
-    color: #e6eefb;
-    transition: background 0.3s cubic-bezier(.2,.7,.2,1);
-  }
-
-  .dd-menu a::after { display: none; }
-  .dd-menu a:hover, .dd-menu a:focus-visible { background: rgba(255, 255, 255, 0.07); color: #ffffff; outline: none; }
-
-  .dd-n {
-    display: grid;
-    place-items: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    font-size: 11px;
-    letter-spacing: 0.08em;
-    color: #58c3d8;
-    background: rgba(88, 195, 216, 0.1);
-    border: 1px solid rgba(88, 195, 216, 0.28);
-  }
-
-  .dd-t { display: block; font-size: 14px; font-weight: 500; letter-spacing: 0.04em; }
-  .dd-d { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 300; letter-spacing: 0.02em; color: #8a97ad; }
-  .dd-go { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; opacity: 0; transform: translateX(-6px); transition: opacity 0.3s, transform 0.3s cubic-bezier(.2,.7,.2,1); }
-  .dd-menu a:hover .dd-go, .dd-menu a:focus-visible .dd-go { opacity: 0.8; transform: none; }
-
-
   .hint { position: fixed; left: 0; right: 0; bottom: 28px; z-index: 5; text-align: center; font-size: 11px; font-weight: 300; letter-spacing: 0.3em; text-transform: uppercase; color: rgba(125, 138, 160, 0.7); pointer-events: none; }
 
-  /* ---------- nav: contrast + mobile menu ---------- */
-  .burger { display: none; }
-  .brand { white-space: nowrap; position: relative; z-index: 12; }
-
-  @media (max-width: 860px) { nav .dd { display: none; } }
-
-  @media (max-width: 860px) {
-    nav, nav.scrolled { padding-left: 6vw; padding-right: 6vw; }
-    nav.scrolled { padding-top: 12px; padding-bottom: 12px; }
-
-    .burger {
-      position: relative;
-      z-index: 12;
-      display: inline-flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 6px;
-      width: 40px; height: 40px;
-      padding: 0 9px;
-      border: 0;
-      background: none;
-      color: #e6eefb;
-      cursor: pointer;
-    }
-    nav.on-light .burger { color: #0d1a33; }
-    .burger i { display: block; height: 1.5px; background: currentColor; transition: transform 0.4s, opacity 0.3s; }
-    nav.menu-open .burger { color: #ffffff; }
-    nav.menu-open .brand span { color: #ffffff; }
-    nav.menu-open .burger i:first-child { transform: translateY(3.75px) rotate(45deg); }
-    nav.menu-open .burger i:last-child { transform: translateY(-3.75px) rotate(-45deg); }
-    nav.menu-open, nav.menu-open.scrolled { backdrop-filter: none; -webkit-backdrop-filter: none; background: transparent; border-bottom-color: transparent; }
-
-    nav .links {
-      --ink: #e6eefb;
-      --muted: #e6eefb;
-      position: fixed;
-      inset: 0;
-      z-index: 11;
-      flex-direction: column;
-      align-items: flex-start;
-      justify-content: center;
-      gap: 4px;
-      padding: 0 10vw;
-      overflow-y: auto;
-      background: rgba(5, 5, 16, 0.95);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity 0.4s, visibility 0.4s;
-    }
-    nav .links.reveal { animation: none; filter: none; transform: none; }
-    nav > div.reveal:first-child { position: relative; z-index: 12; }
-    nav.menu-open .links { opacity: 1; visibility: visible; }
-
-    nav .links > a, nav .links .dd-btn { padding: 8px 0; font-size: clamp(28px, 8vw, 40px); font-weight: 300; letter-spacing: 0.02em; color: #e6eefb; }
-    nav .links > a::after { display: none; }
-    .dd { display: block; width: 100%; }
-    .dd-btn { pointer-events: none; opacity: 0.55; font-size: clamp(14px, 4vw, 16px) !important; letter-spacing: 0.3em !important; text-transform: uppercase; }
-    .dd-menu {
-      position: static;
-      width: auto;
-      margin-top: 6px;
-      padding: 0;
-      border: 0;
-      background: none;
-      box-shadow: none;
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
-      opacity: 1;
-      visibility: visible;
-      transform: none;
-    }
-    .dd-menu::before, .dd-menu::after { display: none; }
-    .dd-menu a { padding: 10px 0; }
-    .dd-menu a:hover { background: none; }
-    .dd-go { display: none; }
-  }
-
 </style>
+<link rel="stylesheet" href="../assets/css/experiment.css">
+<script>(function(d){d.classList.add('js');setTimeout(function(){if(!d.classList.contains('ready'))d.classList.remove('js')},4000)})(document.documentElement)</script>
+<script defer src="../assets/js/site.js"></script>
 </head>
 <body>
 
-<nav>
-  <a class="brand" href="../index.html" aria-label="Shivam Gairola, home">
-    <svg class="logo" viewBox="6 6 52 52" aria-hidden="true">
-      <path class="la" d="M32 10A14 14 0 0 0 32 38Z"/>
-      <path class="lb" d="M32 26A14 14 0 0 1 32 54Z"/>
-    </svg>
-    <span>Shivam</span>
-  </a>
-  <div class="links" id="nav-links">
-    <a href="../index.html#company">Company</a>
-    <a href="../index.html#personal">Personal</a>
-    <div class="dd">
-      <button type="button" class="dd-btn on" aria-haspopup="true" aria-expanded="false" aria-controls="dd-experiments">Experiments</button>
-      <ul class="dd-menu" id="dd-experiments">
-        <li><a href="void-smoke.html" aria-current="page"><span class="dd-n">01</span><span><span class="dd-t">Void Smoke</span><span class="dd-d">Interactive fluid simulation</span></span></a></li>
-        <li><a href="underwater-swim.html"><span class="dd-n">02</span><span><span class="dd-t">Underwater Swim</span><span class="dd-d">Dive, drift and follow the school</span></span></a></li>
-      </ul>
-    </div>
+<!-- chrome:start -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" data-nav data-state="clear">
+  <a class="nav__brand" href="../index.html"><svg class="logo" viewBox="17 9 30 46" aria-hidden="true" focusable="false"><path class="logo__a" d="M32 10A14 14 0 0 0 32 38Z"/><path class="logo__b" d="M32 26A14 14 0 0 1 32 54Z"/></svg><span>Shivam Gairola</span></a>
+  <nav class="nav__links" aria-label="Main">
+    <a href="../index.html#work">Work</a>
     <a href="../about.html">About</a>
+    <div class="nav__dd" data-dd>
+      <button type="button" class="nav__dd-btn" aria-expanded="false" aria-controls="nav-experiments">Experiments</button>
+      <ul class="nav__dd-menu" id="nav-experiments"><li><a href="../experiments/void-smoke.html" aria-current="page"><strong>Void Smoke</strong><span>Push coloured smoke around the screen.</span></a></li><li><a href="../experiments/underwater-swim.html"><strong>Underwater Swim</strong><span>Dive, drift and follow the school.</span></a></li></ul>
+    </div>
+    <a href="../index.html#contact">Contact</a>
+  </nav>
+  <button type="button" class="nav__menu-btn" data-menu-open aria-haspopup="dialog">Menu</button>
+</header>
+<dialog class="menu" data-menu aria-label="Menu">
+  <div class="menu__top">
+    <a class="nav__brand" href="../index.html"><svg class="logo" viewBox="17 9 30 46" aria-hidden="true" focusable="false"><path class="logo__a" d="M32 10A14 14 0 0 0 32 38Z"/><path class="logo__b" d="M32 26A14 14 0 0 1 32 54Z"/></svg><span>Shivam Gairola</span></a>
+    <button type="button" class="menu__close" data-menu-close>Close</button>
   </div>
-  <button type="button" class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><i></i><i></i></button>
-</nav>
+  <ul class="menu__main">
+    <li><a href="../index.html#work">Work</a></li>
+    <li><a href="../about.html">About</a></li>
+    <li><a href="../index.html#contact">Contact</a></li>
+  </ul>
+  <p class="menu__label">Experiments</p>
+  <ul class="menu__sub"><li><a href="../experiments/void-smoke.html">Void Smoke</a></li><li><a href="../experiments/underwater-swim.html">Underwater Swim</a></li></ul>
+</dialog>
+<!-- chrome:end -->
+<main id="main" tabindex="-1">
+<h1 class="sr-only">Void Smoke</h1>
 
 <canvas id="c"></canvas>
-<p class="hint">Move your cursor</p>
+</main>
+<p class="hint">Move your cursor or drag your finger</p>
 
 <script>
-document.querySelectorAll('.dd').forEach((dd) => {
-  const btn = dd.querySelector('.dd-btn');
-  const setOpen = (open) => { dd.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open)); };
-  btn.addEventListener('click', (e) => { e.stopPropagation(); setOpen(!dd.classList.contains('open')); });
-  document.addEventListener('click', (e) => { if (!dd.contains(e.target)) setOpen(false); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { setOpen(false); btn.focus(); } });
-});
 
 // ── Fluid sim ──
 const canvas = document.getElementById('c');
@@ -238,10 +76,13 @@ gl.getExtension('OES_texture_half_float_linear');
 
 // Prefer float, fallback half-float, fallback ubyte
 function bestType() {
-  const f=gl.getExtension('OES_texture_float');
-  if(f) return gl.FLOAT;
+  // many phones list float textures but cannot draw to them or smooth them, so try it
+  const draws=t=>{gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,4,4,0,gl.RGBA,t,null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,gl.createFramebuffer());gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,gl.getParameter(gl.TEXTURE_BINDING_2D),0);
+    return gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;};
+  if(gl.getExtension('OES_texture_float')&&gl.getExtension('OES_texture_float_linear')&&draws(gl.FLOAT)) return gl.FLOAT;
   const h=gl.getExtension('OES_texture_half_float');
-  if(h) return h.HALF_FLOAT_OES;
+  if(h&&draws(h.HALF_FLOAT_OES)) return h.HALF_FLOAT_OES;
   return gl.UNSIGNED_BYTE;
 }
 const FTYPE = bestType();
@@ -384,11 +225,15 @@ function step(dt){
 // Mouse in UV coords
 let mx=.5,my=.5,pmx=.5,pmy=.5,moved=false;
 function onM(cx,cy){pmx=mx;pmy=my;mx=cx/canvas.width;my=1-cy/canvas.height;moved=true;}
-window.addEventListener('mousemove',e=>onM(e.clientX,e.clientY));
-window.addEventListener('touchmove',e=>{e.preventDefault();onM(e.touches[0].clientX,e.touches[0].clientY);},{passive:false});
+// Pointing at the bar or menu is not stirring the smoke, and the menu must still scroll.
+const onChrome=e=>e.target instanceof Element&&e.target.closest('header, dialog')!==null;
+window.addEventListener('mousemove',e=>{if(onChrome(e))return;onM(e.clientX,e.clientY);});
+window.addEventListener('touchmove',e=>{if(onChrome(e))return;e.preventDefault();onM(e.touches[0].clientX,e.touches[0].clientY);},{passive:false});
 
 let lastT=0;
 function frame(t){
+  // Pause while the tab is hidden and pick up again when it returns.
+  if(document.hidden){document.addEventListener('visibilitychange',()=>requestAnimationFrame(frame),{once:true});return;}
   requestAnimationFrame(frame);
   const dt=Math.min((t-lastT)/1000,.033);lastT=t;
 
@@ -418,21 +263,6 @@ function frame(t){
 }
 requestAnimationFrame(frame);
 
-/* ---------- mobile menu ---------- */
-(() => {
-  const nav = document.querySelector('nav');
-  const burger = nav.querySelector('.burger');
-  const set = (open) => {
-    nav.classList.toggle('menu-open', open);
-    burger.setAttribute('aria-expanded', String(open));
-    burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-    document.body.style.overflow = open ? 'hidden' : '';
-  };
-  burger.addEventListener('click', () => set(!nav.classList.contains('menu-open')));
-  nav.querySelectorAll('.links a').forEach((a) => a.addEventListener('click', () => set(false)));
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
-  window.addEventListener('resize', () => { if (window.innerWidth > 860) set(false); });
-})();
 </script>
 </body>
 </html>

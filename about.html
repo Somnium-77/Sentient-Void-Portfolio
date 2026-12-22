@@ -2,413 +2,132 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>About · Shivam Gairola</title>
-<meta name="description" content="Shivam Gairola, Product Design Lead in Delhi. Designing The BPR and its AI agents, plus tools built for fun.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Space+Grotesk:wght@300;400;500;700&display=swap" rel="stylesheet">
-<style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  :root {
-    --paper-bg:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .29 0 0 0 0 .2 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .55' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .36 0 0 0 0 .24 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='520' height='520' filter='url(%23f)'/%3E%3C/svg%3E"),
-      radial-gradient(120% 70% at 12% 0%, rgba(255, 252, 244, 0.75), transparent 60%),
-      radial-gradient(90% 60% at 100% 100%, rgba(214, 200, 170, 0.28), transparent 65%),
-      #f4efe4;
-    --teal: #1f7a9c;
-    --teal-hi: #58c3d8;
-  }
-  html { background: #020203; }
-  body {
-    min-height: 100vh;
-    font-family: "Space Grotesk", system-ui, sans-serif;
-    color: #e6e8ee;
-    background: #020203;
-    -webkit-font-smoothing: antialiased;
-  }
-  a { color: inherit; text-decoration: none; }
-  ul { list-style: none; }
-
-  /* ---------- navbar (same as every other page) ---------- */
-  nav { font-family: "Space Grotesk", system-ui, sans-serif; transition: padding 0.5s cubic-bezier(.2,.7,.2,1), background 0.5s, border-color 0.5s; }
-  nav {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 10;
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 28px 10vw;
-    background: transparent;
-    border-bottom: 1px solid transparent;
-  }
-
-  .brand { display: inline-flex; align-items: center; gap: 12px; font-family: "Orbitron", system-ui, sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #fff; }
-  .logo { flex: none; width: 32px; height: 32px; }
-  .logo .la { fill: #58c3d8; }
-  .logo .lb { fill: #f0a850; }
-
-  .links { display: flex; align-items: center; gap: clamp(22px, 3vw, 40px); }
-  .links > a, .dd-btn { font: inherit; font-size: 13px; font-weight: 300; line-height: inherit; letter-spacing: 0.08em; color: #7d8aa0; background: none; border: 0; padding: 0; cursor: pointer; transition: color 0.4s; }
-  .links > a:hover, .dd-btn:hover, .dd.open .dd-btn, .dd-btn.on { color: #e6eefb; }
-
-  .dd { position: relative; display: flex; align-items: center; }
-
-  .dd-menu {
-    position: absolute;
-    top: calc(100% + 22px);
-    right: -18px;
-    width: 292px;
-    padding: 8px;
-    list-style: none;
-    border-radius: 18px;
-    background: linear-gradient(160deg, rgba(22, 24, 52, 0.72), rgba(8, 8, 24, 0.82));
-    backdrop-filter: blur(22px) saturate(160%);
-    -webkit-backdrop-filter: blur(22px) saturate(160%);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(-8px) scale(0.98);
-    transform-origin: top right;
-    transition: opacity 0.35s cubic-bezier(.2,.7,.2,1), transform 0.4s cubic-bezier(.2,.7,.2,1), visibility 0.35s;
-  }
-
-  .dd-menu::before { content: ""; position: absolute; left: 0; right: 0; top: -24px; height: 24px; }
-  .dd-menu::after {
-    content: "";
-    position: absolute;
-    top: -6px;
-    right: 44px;
-    width: 11px;
-    height: 11px;
-    background: rgba(22, 24, 52, 0.9);
-    border-left: 1px solid rgba(255, 255, 255, 0.14);
-    border-top: 1px solid rgba(255, 255, 255, 0.14);
-    transform: rotate(45deg);
-  }
-
-  .dd.open .dd-menu, .dd:hover .dd-menu, .dd:focus-within .dd-menu { opacity: 1; visibility: visible; transform: none; }
-
-  .dd-menu a {
-    position: relative;
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    align-items: center;
-    column-gap: 14px;
-    padding: 12px 14px;
-    border-radius: 12px;
-    color: #e6eefb;
-    transition: background 0.3s cubic-bezier(.2,.7,.2,1);
-  }
-
-  .dd-menu a::after { display: none; }
-  .dd-menu a:hover, .dd-menu a:focus-visible { background: rgba(255, 255, 255, 0.07); color: #ffffff; outline: none; }
-
-  .dd-n {
-    display: grid;
-    place-items: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    font-size: 11px;
-    letter-spacing: 0.08em;
-    color: #58c3d8;
-    background: rgba(88, 195, 216, 0.1);
-    border: 1px solid rgba(88, 195, 216, 0.28);
-  }
-
-  .dd-t { display: block; font-size: 14px; font-weight: 500; letter-spacing: 0.04em; }
-  .dd-d { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 300; letter-spacing: 0.02em; color: #8a97ad; }
-  .dd-go { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; opacity: 0; transform: translateX(-6px); transition: opacity 0.3s, transform 0.3s cubic-bezier(.2,.7,.2,1); }
-  .dd-menu a:hover .dd-go, .dd-menu a:focus-visible .dd-go { opacity: 0.8; transform: none; }
-
-
-
-  /* ---------- nav: contrast + mobile menu ---------- */
-  .burger { display: none; }
-  .brand { white-space: nowrap; position: relative; z-index: 12; }
-
-  @media (max-width: 860px) {
-    nav, nav.scrolled { padding-left: 6vw; padding-right: 6vw; }
-    nav.scrolled { padding-top: 12px; padding-bottom: 12px; }
-
-    .burger {
-      position: relative;
-      z-index: 12;
-      display: inline-flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 6px;
-      width: 40px; height: 40px;
-      padding: 0 9px;
-      border: 0;
-      background: none;
-      color: #e6eefb;
-      cursor: pointer;
-    }
-    nav.on-light .burger { color: #0d1a33; }
-    .burger i { display: block; height: 1.5px; background: currentColor; transition: transform 0.4s, opacity 0.3s; }
-    nav.menu-open .burger { color: #ffffff; }
-    nav.menu-open .brand span { color: #ffffff; }
-    nav.menu-open .burger i:first-child { transform: translateY(3.75px) rotate(45deg); }
-    nav.menu-open .burger i:last-child { transform: translateY(-3.75px) rotate(-45deg); }
-    nav.menu-open, nav.menu-open.scrolled { backdrop-filter: none; -webkit-backdrop-filter: none; background: transparent; border-bottom-color: transparent; }
-
-    nav .links {
-      --ink: #e6eefb;
-      --muted: #e6eefb;
-      position: fixed;
-      inset: 0;
-      z-index: 11;
-      flex-direction: column;
-      align-items: flex-start;
-      justify-content: center;
-      gap: 4px;
-      padding: 0 10vw;
-      overflow-y: auto;
-      background: rgba(5, 5, 16, 0.95);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity 0.4s, visibility 0.4s;
-    }
-    nav .links.reveal { animation: none; filter: none; transform: none; }
-    nav > div.reveal:first-child { position: relative; z-index: 12; }
-    nav.menu-open .links { opacity: 1; visibility: visible; }
-
-    nav .links > a, nav .links .dd-btn { padding: 8px 0; font-size: clamp(28px, 8vw, 40px); font-weight: 300; letter-spacing: 0.02em; color: #e6eefb; }
-    nav .links > a::after { display: none; }
-    .dd { display: block; width: 100%; }
-    .dd-btn { pointer-events: none; opacity: 0.55; font-size: clamp(14px, 4vw, 16px) !important; letter-spacing: 0.3em !important; text-transform: uppercase; }
-    .dd-menu {
-      position: static;
-      width: auto;
-      margin-top: 6px;
-      padding: 0;
-      border: 0;
-      background: none;
-      box-shadow: none;
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
-      opacity: 1;
-      visibility: visible;
-      transform: none;
-    }
-    .dd-menu::before, .dd-menu::after { display: none; }
-    .dd-menu a { padding: 10px 0; }
-    .dd-menu a:hover { background: none; }
-    .dd-go { display: none; }
-  }
-  nav.scrolled { padding-top: 16px; padding-bottom: 16px; background: rgba(8, 6, 24, 0.3); backdrop-filter: blur(12px) saturate(140%); -webkit-backdrop-filter: blur(12px) saturate(140%); border-bottom-color: rgba(255, 255, 255, 0.14); }
-  .links > a[aria-current] { color: #e6eefb; }
-
-  @media (max-width: 860px) {
-    nav.menu-open .brand { color: #ffffff; }
-    nav .links > a, nav .links .dd-btn { color: #e6eefb; }
-    nav .links > a[aria-current]::after { display: none; }
-    nav .links > a[aria-current] { color: #ffffff; }
-    nav .dd-menu { background: none; border: 0; box-shadow: none; }
-    .dd-menu a { color: #e6eefb; }
-    .dd-menu a:hover { background: none; color: #ffffff; }
-    .dd-d { color: #8a97ad; }
-    .dd-n { color: #58c3d8; background: rgba(88, 195, 216, 0.1); border-color: rgba(88, 195, 216, 0.28); }
-  }
-
-  @media (max-width: 860px) { nav .dd { display: none; } }
-
-  /* ---------- page ---------- */
-  main { max-width: 1236px; margin: 0 auto; padding: 134px 24px 90px; }
-
-  .card {
-    position: relative;
-    border-radius: 18px;
-    background: linear-gradient(180deg, #13112b, #0a0918);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 34px 60px -34px rgba(13, 26, 51, 0.55);
-    padding: 44px 53px 50px;
-  }
-
-  /* the blue corner marks: only the four corners of a ring are shown */
-  .card::before {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    border-radius: inherit;
-    border: 1.5px solid var(--teal-hi);
-    pointer-events: none;
-    -webkit-mask:
-      linear-gradient(#000 0 0) top left / 22px 22px no-repeat,
-      linear-gradient(#000 0 0) top right / 22px 22px no-repeat,
-      linear-gradient(#000 0 0) bottom left / 22px 22px no-repeat,
-      linear-gradient(#000 0 0) bottom right / 22px 22px no-repeat;
-    mask:
-      linear-gradient(#000 0 0) top left / 22px 22px no-repeat,
-      linear-gradient(#000 0 0) top right / 22px 22px no-repeat,
-      linear-gradient(#000 0 0) bottom left / 22px 22px no-repeat,
-      linear-gradient(#000 0 0) bottom right / 22px 22px no-repeat;
-  }
-
-  .label { font-size: 11px; font-weight: 500; letter-spacing: 0.3em; text-transform: uppercase; color: #7a8395; }
-  .label.u { display: inline-block; padding-bottom: 14px; position: relative; }
-  .label.u::after { content: ""; position: absolute; left: 0; bottom: 0; width: 26px; height: 1.5px; background: var(--teal-hi); }
-
-  .rows > div { display: grid; grid-template-columns: 103px 1fr; gap: 0; align-items: start; padding: 14px 0; }
-  .profile .rows > div { border-bottom: 1px solid rgba(255, 255, 255, 0.075); align-items: center; padding: 13px 0; }
-  .profile .rows > div:last-of-type { border-bottom: 0; }
-  .rows dt { font-size: 12px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: #6c7586; padding-top: 3px; }
-  .profile .rows dt { padding-top: 0; }
-  .rows dd { font-size: 16px; font-weight: 400; line-height: 1.7; color: #dfe2ea; }
-  .rows dd.name { font-size: 17px; font-weight: 700; color: #fff; }
-  .rows dd a { color: var(--teal-hi); transition: color 0.3s; }
-  .rows dd a:hover { color: #a9e6f2; }
-  .dot { display: inline-block; width: 7px; height: 7px; margin-right: 9px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 10px rgba(34, 197, 94, 0.7); vertical-align: 1px; }
-
-  .profile .label { display: block; margin-bottom: 22px; }
-
-  .cv {
-    display: block;
-    margin-top: 24px;
-    padding: 15px;
-    text-align: center;
-    border-radius: 4px;
-    border: 1px solid #f4efe4;
-    font-size: 12.5px;
-    font-weight: 600;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: #0d1a33;
-    background: #f4efe4;
-    transition: background 0.4s, border-color 0.4s, color 0.4s;
-  }
-  .cv:hover { background: #ffffff; border-color: #58c3d8; color: #0d1a33; }
-
-  .intro-card { margin-bottom: 24px; padding: 48px 36px 44px; }
-  .intro-card .lead { margin-top: 18px; max-width: 26em; font-family: "Cormorant Garamond", Georgia, serif; font-size: clamp(28px, 3.4vw, 44px); font-weight: 400; line-height: 1.15; letter-spacing: -0.005em; color: #fff; }
-  .intro-card .sub { margin-top: 18px; max-width: 46em; font-size: 16px; line-height: 1.7; color: #b4bccb; }
-  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24px; }
-  .pair .card { padding: 48px 36px 44px; }
-  .pair .rows { margin-top: 18px; }
-  .pair .rows > div { padding: 16px 0; }
-  .pair .rows > div + div { border-top: 1px solid rgba(255, 255, 255, 0.075); }
-
-  .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.9s cubic-bezier(.2, .7, .2, 1), transform 0.9s cubic-bezier(.2, .7, .2, 1); }
-  .reveal.in { opacity: 1; transform: none; }
-
-  @media (max-width: 960px) {
-    .pair { grid-template-columns: 1fr; }
-  }
-
-  @media (max-width: 720px) {
-    main { padding: 110px 14px 60px; }
-    .card, .pair .card { padding: 34px 22px 34px; }
-    .rows > div { grid-template-columns: 88px 1fr; }
-  }
-
-  @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About Shivam Gairola</title>
+<meta name="description" content="I make complicated tools feel calm. Product design lead in Delhi.">
+<meta property="og:title" content="About Shivam Gairola">
+<meta property="og:description" content="I make complicated tools feel calm. Product design lead in Delhi.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/chrome.css">
+<link rel="stylesheet" href="assets/css/site.css">
+<script>(function(d){d.classList.add('js');if(location.protocol!=='file:'){var l=document.createElement('link');l.rel='preload';l.as='font';l.type='font/woff2';l.crossOrigin='anonymous';l.href='assets/fonts/MonaSans-var.woff2';document.head.appendChild(l)}setTimeout(function(){if(!d.classList.contains('ready'))d.classList.remove('js','scrub')},4000)})(document.documentElement)</script>
+<script defer src="assets/js/site.js"></script>
 </head>
-<body>
-
-<nav>
-  <a class="brand" href="index.html" aria-label="Shivam Gairola, home">
-    <svg class="logo" viewBox="6 6 52 52" aria-hidden="true">
-      <path class="la" d="M32 10A14 14 0 0 0 32 38Z"/>
-      <path class="lb" d="M32 26A14 14 0 0 1 32 54Z"/>
-    </svg>
-    <span>Shivam</span>
-  </a>
-  <div class="links" id="nav-links">
-    <a href="index.html#company">Company</a>
-    <a href="index.html#personal">Personal</a>
-    <div class="dd">
-      <button type="button" class="dd-btn" aria-haspopup="true" aria-expanded="false" aria-controls="dd-experiments">Experiments</button>
-      <ul class="dd-menu" id="dd-experiments">
-        <li><a href="experiments/void-smoke.html"><span class="dd-n">01</span><span><span class="dd-t">Void Smoke</span><span class="dd-d">Interactive fluid simulation</span></span></a></li>
-        <li><a href="experiments/underwater-swim.html"><span class="dd-n">02</span><span><span class="dd-t">Underwater Swim</span><span class="dd-d">Dive, drift and follow the school</span></span></a></li>
-      </ul>
-    </div>
+<body id="top" class="about">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" data-nav data-state="light">
+  <a class="nav__brand" href="index.html"><svg class="logo" viewBox="17 9 30 46" aria-hidden="true" focusable="false"><path class="logo__a" d="M32 10A14 14 0 0 0 32 38Z"/><path class="logo__b" d="M32 26A14 14 0 0 1 32 54Z"/></svg><span>Shivam Gairola</span></a>
+  <nav class="nav__links" aria-label="Main">
+    <a href="index.html#work">Work</a>
     <a href="about.html" aria-current="page">About</a>
+    <div class="nav__dd" data-dd>
+      <button type="button" class="nav__dd-btn" aria-expanded="false" aria-controls="nav-experiments">Experiments</button>
+      <ul class="nav__dd-menu" id="nav-experiments"><li><a href="experiments/void-smoke.html"><strong>Void Smoke</strong><span>Push coloured smoke around the screen.</span></a></li><li><a href="experiments/underwater-swim.html"><strong>Underwater Swim</strong><span>Dive, drift and follow the school.</span></a></li></ul>
+    </div>
+    <a href="#contact">Contact</a>
+  </nav>
+  <button type="button" class="nav__menu-btn" data-menu-open aria-haspopup="dialog">Menu</button>
+</header>
+<dialog class="menu" data-menu aria-label="Menu">
+  <div class="menu__top">
+    <a class="nav__brand" href="index.html"><svg class="logo" viewBox="17 9 30 46" aria-hidden="true" focusable="false"><path class="logo__a" d="M32 10A14 14 0 0 0 32 38Z"/><path class="logo__b" d="M32 26A14 14 0 0 1 32 54Z"/></svg><span>Shivam Gairola</span></a>
+    <button type="button" class="menu__close" data-menu-close>Close</button>
   </div>
-  <button type="button" class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><i></i><i></i></button>
-</nav>
-
-<main>
-
-  <section class="card intro-card reveal" aria-label="Summary">
-    <span class="label u">Summary</span>
-    <p class="lead">I'm a Product Design Lead who turns complex, busy software into interfaces people find calm and easy to use, from the first idea to the shipped screen.</p>
-    <p class="sub">At Optimum Output I design The BPR, a visual SOP platform, and the AI agents that work inside it: onboarding emails, sign-offs and SOP health checks. Outside work I build the tools I wish existed, from a movie picker to an AI meeting debrief, a creator toolkit and a sports-partner app.</p>
+  <ul class="menu__main">
+    <li><a href="index.html#work">Work</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <p class="menu__label">Experiments</p>
+  <ul class="menu__sub"><li><a href="experiments/void-smoke.html">Void Smoke</a></li><li><a href="experiments/underwater-swim.html">Underwater Swim</a></li></ul>
+</dialog>
+<main id="main" data-ground="light">
+  <section class="wrap about-hero">
+    <h1 class="display about-hero__h">I make complicated tools feel calm.</h1>
+    <div class="about-hero__text">
+      <p class="about-hero__first">I’m a product design lead in Delhi. I turn complex, busy software into interfaces people find calm and easy to use, from the first idea to the shipped screen.</p>
+      <p>At Optimum Output I design The BPR, a visual SOP platform, and the agents that work inside it: onboarding emails, sign-offs and SOP health checks.</p>
+      <p>Outside work I build the tools I wish existed, from a film picker to a meeting debrief, a creator toolkit and an app for finding someone to play sport with.</p>
+      <p>I’ve been designing for over five years, and I’m open to new roles.</p>
+      <p class="about-teaser__links">
+        <a class="btn" href="Shivam-Gairola-CV.pdf" download>Download CV</a>
+        <a class="link" href="index.html#work">See the work</a>
+      </p>
+    </div>
+    <button type="button" class="lens" data-lens aria-pressed="false" aria-label="Painted portrait of Shivam Gairola. Show the original photo">
+        <img class="lens__art" src="assets/img/me-expressionist.webp" width="1000" height="1329" alt="Painted portrait of Shivam Gairola in a straw hat and glasses" decoding="async">
+        <img class="lens__photo" src="assets/img/me.webp" width="1100" height="1462" alt="" loading="lazy" decoding="async">
+      </button>
   </section>
 
-  <section class="card profile reveal" aria-label="Profile">
-    <span class="label">Profile</span>
-    <dl class="rows">
-      <div><dt>Name</dt><dd class="name">Shivam Gairola</dd></div>
-      <div><dt>Loc</dt><dd>Delhi, India</dd></div>
-      <div><dt>Role</dt><dd>Product Design Lead</dd></div>
-      <div><dt>Mail</dt><dd><a href="mailto:sgairola7@gmail.com">sgairola7@gmail.com</a></dd></div>
-      <div><dt>Phone</dt><dd>+91 95407 51091</dd></div>
-      <div><dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/shivam-gairola-9159921aa/" target="_blank" rel="noopener noreferrer">linkedin.com/in/shivam-gairola-9159921aa</a></dd></div>
-      <div><dt>Status</dt><dd><span class="dot"></span>Open to roles</dd></div>
+  <section class="wrap split" aria-labelledby="how-h">
+    <div class="split__head">
+      <h2 class="display h-sub" id="how-h">How I work</h2>
+      <p>Shown with The BPR.</p>
+    </div>
+    <ol class="steps">
+      <li><h3>Find the problem</h3><p>SOP libraries go out of date quietly.</p></li>
+      <li><h3>Map the flow</h3><p>Record a guide, edit it, then follow it step by step.</p></li>
+      <li><h3>Design the system</h3><p>One design system across The BPR and its agents.</p></li>
+      <li><h3>Ship and refine</h3><p>Handoff-ready components for developers.</p></li>
+    </ol>
+  </section>
+
+  <section class="wrap split" aria-labelledby="exp-h">
+    <div class="split__head"><h2 class="display h-sub" id="exp-h">Experience</h2></div>
+    <ul class="cvlist">
+      <li><h3>Product Design Lead</h3><p>Optimum Output</p><p class="cvlist__when">2022 to now</p></li>
+      <li><h3>Visual Designer</h3><p>Innovatvy</p><p class="cvlist__when">2021</p></li>
+      <li><h3>Bachelor of Visual Design</h3><p></p><p class="cvlist__when">2016 to 2020</p></li>
+    </ul>
+  </section>
+
+  <section class="wrap split" aria-labelledby="tools-h">
+    <div class="split__head"><h2 class="display h-sub" id="tools-h">Tools</h2></div>
+    <dl class="tools">
+      <div><dt>Design</dt><dd>Figma, Photoshop, After Effects, Premiere Pro</dd></div>
+      <div><dt>Build</dt><dd>HTML, CSS, JavaScript, Webflow, AI-assisted prototyping and functional UI</dd></div>
     </dl>
-    <a class="cv" href="Shivam-Gairola-CV.pdf" download="Shivam-Gairola-CV.pdf">Download CV</a>
   </section>
 
-  <div class="pair">
-    <section class="card reveal" aria-label="Experience">
-      <span class="label u">Experience</span>
-      <dl class="rows">
-        <div><dt>Years</dt><dd>5+</dd></div>
-        <div><dt>Type</dt><dd>Product Design Lead at SaaS</dd></div>
-        <div><dt>Shipped</dt><dd>The BPR and its three AI agents, two company websites, and four personal projects. Across web and mobile, from first idea to production.</dd></div>
-      </dl>
-    </section>
-
-    <section class="card reveal" aria-label="Craft">
-      <span class="label u">Craft</span>
-      <dl class="rows">
-        <div><dt>Design</dt><dd>Figma, Photoshop, After Effects, Premiere Pro</dd></div>
-        <div><dt>Build</dt><dd>HTML, CSS, JS, Webflow, AI-assisted prototyping &amp; functional UI</dd></div>
-        <div><dt>Process</dt><dd>End-to-end: from early flows and system design through to handoff-ready components</dd></div>
-      </dl>
-    </section>
-  </div>
-
+  <section class="wrap split" aria-labelledby="reach-h">
+    <div class="split__head"><h2 class="display h-sub" id="reach-h">Reach me</h2></div>
+    <dl class="tools">
+      <div><dt>Email</dt><dd><a href="mailto:sgairola7@gmail.com">sgairola7@gmail.com</a></dd></div>
+      <div><dt>Phone</dt><dd><a href="tel:+919540751091">+91 95407 51091</a></dd></div>
+      <div><dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/shivam-gairola-9159921aa/" target="_blank" rel="noopener noreferrer">shivam-gairola-9159921aa</a></dd></div>
+      <div><dt>Based in</dt><dd>Delhi, India</dd></div>
+    </dl>
+  </section>
 </main>
-
-<script>
-(() => {
-  const nav = document.querySelector('nav');
-
-  document.querySelectorAll('.dd').forEach((dd) => {
-    const btn = dd.querySelector('.dd-btn');
-    const setOpen = (open) => { dd.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open)); };
-    btn.addEventListener('click', (e) => { e.stopPropagation(); setOpen(!dd.classList.contains('open')); });
-    document.addEventListener('click', (e) => { if (!dd.contains(e.target)) setOpen(false); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
-  });
-
-  const burger = nav.querySelector('.burger');
-  const setMenu = (open) => {
-    nav.classList.toggle('menu-open', open);
-    burger.setAttribute('aria-expanded', String(open));
-    burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-    document.body.style.overflow = open ? 'hidden' : '';
-  };
-  burger.addEventListener('click', () => setMenu(!nav.classList.contains('menu-open')));
-  nav.querySelectorAll('.links a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
-  window.addEventListener('resize', () => { if (window.innerWidth > 860) setMenu(false); });
-
-  const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 40);
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
-
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-  }, { threshold: 0.08 });
-  document.querySelectorAll('.reveal').forEach((el, i) => { el.style.transitionDelay = `${i * 0.08}s`; io.observe(el); });
-})();
-</script>
+<footer class="contact contact--iris" id="contact" data-ground="dark">
+    <div class="contact__main">
+    <div class="contact__iris" aria-hidden="true">
+      <img class="iris-fallback" src="assets/img/iris-fallback.svg" width="1000" height="1000" alt="" loading="lazy" decoding="async">
+      <canvas data-iris="contact"></canvas>
+    </div>
+    <div class="wrap contact__body">
+      <h2 class="display contact__h">Have something busy that needs focus?</h2>
+      <p class="contact__mail">
+        <a class="contact__email" href="mailto:sgairola7@gmail.com" data-excite>sgairola7<wbr>@gmail.com</a>
+      </p>
+      <div class="contact__actions">
+        <button type="button" class="btn" data-copy="sgairola7@gmail.com">Copy email</button>
+        <a class="link" href="https://www.linkedin.com/in/shivam-gairola-9159921aa/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a class="link" href="Shivam-Gairola-CV.pdf" download>Download CV</a>
+        <span class="contact__status" role="status" data-copy-status></span>
+      </div>
+      <p class="contact__open">I’m open to new roles.</p>
+    </div>
+    </div>
+    <div class="wrap foot">
+      <nav aria-label="All projects"><ul class="foot__list"><li><a href="work/the-bpr.html">The BPR</a></li><li><a href="work/signals-agent.html">Signals Agent</a></li><li><a href="work/skills-agent.html">Skills Agent</a></li><li><a href="work/smart-agent.html">Smart Agent</a></li><li><a href="work/thebpr-website.html">thebpr.com</a></li><li><a href="work/optimum-output-website.html">optimumoutput.com</a></li><li><a href="work/nightcap.html">Nightcap</a></li><li><a href="work/recall.html">Recall</a></li><li><a href="work/sports-match.html">Sports Match</a></li><li><a href="work/forgekit.html">ForgeKit</a></li></ul></nav>
+      <div class="foot__row">
+        <span>© 2026 Shivam Gairola</span>
+        <a href="#top">Back to top</a>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>
