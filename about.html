@@ -1,245 +1,414 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About · Shivam Gairola</title>
+<meta name="description" content="Shivam Gairola, Product Design Lead in Delhi. Designing The BPR and its AI agents, plus tools built for fun.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Space+Grotesk:wght@300;400;500;700&display=swap" rel="stylesheet">
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; }
-  body { background:#050508; overflow-x:hidden; }
-  a, a:hover { color:#ededf0; }
-  @keyframes navFadeIn { from { opacity:0; transform:translateY(-10px) translateX(-50%); } to { opacity:1; transform:translateY(0) translateX(-50%); } }
-  @keyframes fadeUp { from { opacity:0; transform:translateY(32px); } to { opacity:1; transform:translateY(0); } }
-  @keyframes orbDrift { 0%,100% { transform:translateX(-50%) translateY(0px) scale(1); } 50% { transform:translateX(-50%) translateY(-30px) scale(1.08); } }
-  @keyframes orbDrift2 { 0%,100% { transform:translateY(0px) scale(1); } 50% { transform:translateY(20px) scale(1.05); } }
-  .row-item { opacity:0; animation: fadeUp 0.7s cubic-bezier(.16,1,.3,1) forwards; }
-  .bcard { position:relative; transition:transform 0.4s cubic-bezier(.16,1,.3,1); }
-  .bcard:hover { transform:translateY(-4px); }
-  .bcard::before,.bcard::after,.bcard .bc-b::before,.bcard .bc-b::after {
-    content:''; position:absolute; width:18px; height:18px; border-color:rgba(37,99,235,.45); border-style:solid; transition:width .3s,height .3s,border-color .3s;
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --paper-bg:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .29 0 0 0 0 .2 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .55' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .36 0 0 0 0 .24 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='520' height='520' filter='url(%23f)'/%3E%3C/svg%3E"),
+      radial-gradient(120% 70% at 12% 0%, rgba(255, 252, 244, 0.75), transparent 60%),
+      radial-gradient(90% 60% at 100% 100%, rgba(214, 200, 170, 0.28), transparent 65%),
+      #f4efe4;
+    --teal: #1f7a9c;
+    --teal-hi: #58c3d8;
   }
-  .bcard::before  { top:0; left:0;  border-width:1px 0 0 1px; border-radius:12px 0 0 0; }
-  .bcard::after   { top:0; right:0; border-width:1px 1px 0 0; border-radius:0 12px 0 0; }
-  .bcard .bc-b::before { bottom:0; left:0;  border-width:0 0 1px 1px; border-radius:0 0 0 12px; }
-  .bcard .bc-b::after  { bottom:0; right:0; border-width:0 1px 1px 0; border-radius:0 0 12px 0; }
-  .bcard:hover::before,.bcard:hover::after,.bcard:hover .bc-b::before,.bcard:hover .bc-b::after {
-    width:26px; height:26px; border-color:rgba(96,165,250,.8);
+  html { background: #020203; }
+  body {
+    min-height: 100vh;
+    font-family: "Space Grotesk", system-ui, sans-serif;
+    color: #e6e8ee;
+    background: #020203;
+    -webkit-font-smoothing: antialiased;
   }
-  .cv-btn { font-family:'Syne',sans-serif;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:rgba(237,237,240,.6);text-decoration:none;padding:13px 0;border:1px solid rgba(237,237,240,.12);border-radius:4px;transition:border-color .3s,color .3s,background .3s;display:block;width:100%;text-align:center;background:transparent; }
-  .cv-btn:hover { border-color:rgba(96,165,250,.6);color:#ededf0;background:rgba(37,99,235,.08); }
-  .nav-link{font-family:'Syne',sans-serif;font-size:13px;font-weight:400;letter-spacing:.18em;text-transform:uppercase;color:rgba(237,237,240,.5);text-decoration:none;transition:color .3s;cursor:pointer;position:relative;padding-bottom:3px;}
-  .nav-link::after{content:'';position:absolute;bottom:0;left:50%;right:50%;height:1px;background:#3b82f6;transition:left .3s cubic-bezier(.16,1,.3,1),right .3s cubic-bezier(.16,1,.3,1);}
-  .nav-link:hover{color:#ededf0;}.nav-link:hover::after{left:0;right:0;}
-  #about-nav { position:fixed;top:28px;left:50%;transform:translateX(-50%);z-index:100;padding:12px 24px 12px 20px;border-radius:100px;border:1px solid rgba(99,102,225,0.18);background:rgba(5,5,8,.55);backdrop-filter:blur(16px);display:flex;gap:32px;align-items:center;animation:navFadeIn .6s cubic-bezier(.16,1,.3,1) .3s both;white-space:nowrap; }
-  #hamburger{display:none;align-items:center;justify-content:center;background:none;border:1px solid rgba(99,102,225,0.25);border-radius:8px;width:36px;height:36px;cursor:pointer;color:rgba(237,237,240,0.7);flex-shrink:0;transition:border-color 0.2s,color 0.2s;padding:0;}
-  #hamburger:hover{border-color:rgba(99,102,225,0.55);color:#ededf0;}
-  #mob-menu{position:fixed;inset:0;z-index:200;pointer-events:none;}
-  #mob-backdrop{position:absolute;inset:0;background:rgba(3,3,8,0.65);opacity:0;transition:opacity 0.35s;}
-  #mob-panel{position:absolute;top:0;right:0;bottom:0;width:272px;background:#08080f;border-left:1px solid rgba(99,102,225,0.18);transform:translateX(100%);transition:transform 0.42s cubic-bezier(0.16,1,0.3,1);display:flex;flex-direction:column;padding:32px 28px 40px;}
-  #mob-menu.open{pointer-events:auto;}
-  #mob-menu.open #mob-backdrop{opacity:1;}
-  #mob-menu.open #mob-panel{transform:translateX(0);}
-  .mob-link{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:rgba(237,237,240,0.38);text-decoration:none;padding:16px 0;border-bottom:1px solid rgba(255,255,255,0.05);letter-spacing:-0.01em;transition:color 0.2s,padding-left 0.25s;display:block;}
-  .mob-link:hover{color:#ededf0;padding-left:8px;}
-  @media (max-width:768px) {
-    #about-nav { gap:0; padding:10px 16px; top:16px; width:calc(100vw - 32px); max-width:calc(100vw - 32px); justify-content:space-between; }
-    #about-nav .nav-sep { display:none; }
-    #about-nav .nav-link { display:none; }
-    #hamburger { display:flex !important; }
-    .about-grid { grid-template-columns:1fr !important; }
-    .profile-inner { flex-direction:column !important; gap:24px !important; }
-    .profile-inner > div:last-child { align-items:flex-start !important; }
-    .bcard { padding:28px 24px !important; }
+  a { color: inherit; text-decoration: none; }
+  ul { list-style: none; }
+
+  /* ---------- navbar (same as every other page) ---------- */
+  nav { font-family: "Space Grotesk", system-ui, sans-serif; transition: padding 0.5s cubic-bezier(.2,.7,.2,1), background 0.5s, border-color 0.5s; }
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 28px 10vw;
+    background: transparent;
+    border-bottom: 1px solid transparent;
   }
+
+  .brand { display: inline-flex; align-items: center; gap: 12px; font-family: "Orbitron", system-ui, sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #fff; }
+  .logo { flex: none; width: 32px; height: 32px; }
+  .logo .la { fill: #58c3d8; }
+  .logo .lb { fill: #f0a850; }
+
+  .links { display: flex; align-items: center; gap: clamp(22px, 3vw, 40px); }
+  .links > a, .dd-btn { font: inherit; font-size: 13px; font-weight: 300; line-height: inherit; letter-spacing: 0.08em; color: #7d8aa0; background: none; border: 0; padding: 0; cursor: pointer; transition: color 0.4s; }
+  .links > a:hover, .dd-btn:hover, .dd.open .dd-btn, .dd-btn.on { color: #e6eefb; }
+
+  .dd { position: relative; display: flex; align-items: center; }
+
+  .dd-menu {
+    position: absolute;
+    top: calc(100% + 22px);
+    right: -18px;
+    width: 292px;
+    padding: 8px;
+    list-style: none;
+    border-radius: 18px;
+    background: linear-gradient(160deg, rgba(22, 24, 52, 0.72), rgba(8, 8, 24, 0.82));
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px) scale(0.98);
+    transform-origin: top right;
+    transition: opacity 0.35s cubic-bezier(.2,.7,.2,1), transform 0.4s cubic-bezier(.2,.7,.2,1), visibility 0.35s;
+  }
+
+  .dd-menu::before { content: ""; position: absolute; left: 0; right: 0; top: -24px; height: 24px; }
+  .dd-menu::after {
+    content: "";
+    position: absolute;
+    top: -6px;
+    right: 44px;
+    width: 11px;
+    height: 11px;
+    background: rgba(22, 24, 52, 0.9);
+    border-left: 1px solid rgba(255, 255, 255, 0.14);
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    transform: rotate(45deg);
+  }
+
+  .dd.open .dd-menu, .dd:hover .dd-menu, .dd:focus-within .dd-menu { opacity: 1; visibility: visible; transform: none; }
+
+  .dd-menu a {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    column-gap: 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    color: #e6eefb;
+    transition: background 0.3s cubic-bezier(.2,.7,.2,1);
+  }
+
+  .dd-menu a::after { display: none; }
+  .dd-menu a:hover, .dd-menu a:focus-visible { background: rgba(255, 255, 255, 0.07); color: #ffffff; outline: none; }
+
+  .dd-n {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: #58c3d8;
+    background: rgba(88, 195, 216, 0.1);
+    border: 1px solid rgba(88, 195, 216, 0.28);
+  }
+
+  .dd-t { display: block; font-size: 14px; font-weight: 500; letter-spacing: 0.04em; }
+  .dd-d { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 300; letter-spacing: 0.02em; color: #8a97ad; }
+  .dd-go { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; opacity: 0; transform: translateX(-6px); transition: opacity 0.3s, transform 0.3s cubic-bezier(.2,.7,.2,1); }
+  .dd-menu a:hover .dd-go, .dd-menu a:focus-visible .dd-go { opacity: 0.8; transform: none; }
+
+
+
+  /* ---------- nav: contrast + mobile menu ---------- */
+  .burger { display: none; }
+  .brand { white-space: nowrap; position: relative; z-index: 12; }
+
+  @media (max-width: 860px) {
+    nav, nav.scrolled { padding-left: 6vw; padding-right: 6vw; }
+    nav.scrolled { padding-top: 12px; padding-bottom: 12px; }
+
+    .burger {
+      position: relative;
+      z-index: 12;
+      display: inline-flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      width: 40px; height: 40px;
+      padding: 0 9px;
+      border: 0;
+      background: none;
+      color: #e6eefb;
+      cursor: pointer;
+    }
+    nav.on-light .burger { color: #0d1a33; }
+    .burger i { display: block; height: 1.5px; background: currentColor; transition: transform 0.4s, opacity 0.3s; }
+    nav.menu-open .burger { color: #ffffff; }
+    nav.menu-open .brand span { color: #ffffff; }
+    nav.menu-open .burger i:first-child { transform: translateY(3.75px) rotate(45deg); }
+    nav.menu-open .burger i:last-child { transform: translateY(-3.75px) rotate(-45deg); }
+    nav.menu-open, nav.menu-open.scrolled { backdrop-filter: none; -webkit-backdrop-filter: none; background: transparent; border-bottom-color: transparent; }
+
+    nav .links {
+      --ink: #e6eefb;
+      --muted: #e6eefb;
+      position: fixed;
+      inset: 0;
+      z-index: 11;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 4px;
+      padding: 0 10vw;
+      overflow-y: auto;
+      background: rgba(5, 5, 16, 0.95);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.4s, visibility 0.4s;
+    }
+    nav .links.reveal { animation: none; filter: none; transform: none; }
+    nav > div.reveal:first-child { position: relative; z-index: 12; }
+    nav.menu-open .links { opacity: 1; visibility: visible; }
+
+    nav .links > a, nav .links .dd-btn { padding: 8px 0; font-size: clamp(28px, 8vw, 40px); font-weight: 300; letter-spacing: 0.02em; color: #e6eefb; }
+    nav .links > a::after { display: none; }
+    .dd { display: block; width: 100%; }
+    .dd-btn { pointer-events: none; opacity: 0.55; font-size: clamp(14px, 4vw, 16px) !important; letter-spacing: 0.3em !important; text-transform: uppercase; }
+    .dd-menu {
+      position: static;
+      width: auto;
+      margin-top: 6px;
+      padding: 0;
+      border: 0;
+      background: none;
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+    }
+    .dd-menu::before, .dd-menu::after { display: none; }
+    .dd-menu a { padding: 10px 0; }
+    .dd-menu a:hover { background: none; }
+    .dd-go { display: none; }
+  }
+  nav.scrolled { padding-top: 16px; padding-bottom: 16px; background: rgba(8, 6, 24, 0.3); backdrop-filter: blur(12px) saturate(140%); -webkit-backdrop-filter: blur(12px) saturate(140%); border-bottom-color: rgba(255, 255, 255, 0.14); }
+  .links > a[aria-current] { color: #e6eefb; }
+
+  @media (max-width: 860px) {
+    nav.menu-open .brand { color: #ffffff; }
+    nav .links > a, nav .links .dd-btn { color: #e6eefb; }
+    nav .links > a[aria-current]::after { display: none; }
+    nav .links > a[aria-current] { color: #ffffff; }
+    nav .dd-menu { background: none; border: 0; box-shadow: none; }
+    .dd-menu a { color: #e6eefb; }
+    .dd-menu a:hover { background: none; color: #ffffff; }
+    .dd-d { color: #8a97ad; }
+    .dd-n { color: #58c3d8; background: rgba(88, 195, 216, 0.1); border-color: rgba(88, 195, 216, 0.28); }
+  }
+
+  @media (max-width: 860px) { nav .dd { display: none; } }
+
+  /* ---------- page ---------- */
+  main { max-width: 1236px; margin: 0 auto; padding: 134px 24px 90px; }
+
+  .card {
+    position: relative;
+    border-radius: 18px;
+    background: linear-gradient(180deg, #13112b, #0a0918);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 34px 60px -34px rgba(13, 26, 51, 0.55);
+    padding: 44px 53px 50px;
+  }
+
+  /* the blue corner marks: only the four corners of a ring are shown */
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    border: 1.5px solid var(--teal-hi);
+    pointer-events: none;
+    -webkit-mask:
+      linear-gradient(#000 0 0) top left / 22px 22px no-repeat,
+      linear-gradient(#000 0 0) top right / 22px 22px no-repeat,
+      linear-gradient(#000 0 0) bottom left / 22px 22px no-repeat,
+      linear-gradient(#000 0 0) bottom right / 22px 22px no-repeat;
+    mask:
+      linear-gradient(#000 0 0) top left / 22px 22px no-repeat,
+      linear-gradient(#000 0 0) top right / 22px 22px no-repeat,
+      linear-gradient(#000 0 0) bottom left / 22px 22px no-repeat,
+      linear-gradient(#000 0 0) bottom right / 22px 22px no-repeat;
+  }
+
+  .label { font-size: 11px; font-weight: 500; letter-spacing: 0.3em; text-transform: uppercase; color: #7a8395; }
+  .label.u { display: inline-block; padding-bottom: 14px; position: relative; }
+  .label.u::after { content: ""; position: absolute; left: 0; bottom: 0; width: 26px; height: 1.5px; background: var(--teal-hi); }
+
+  .rows > div { display: grid; grid-template-columns: 103px 1fr; gap: 0; align-items: start; padding: 14px 0; }
+  .profile .rows > div { border-bottom: 1px solid rgba(255, 255, 255, 0.075); align-items: center; padding: 13px 0; }
+  .profile .rows > div:last-of-type { border-bottom: 0; }
+  .rows dt { font-size: 12px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: #6c7586; padding-top: 3px; }
+  .profile .rows dt { padding-top: 0; }
+  .rows dd { font-size: 16px; font-weight: 400; line-height: 1.7; color: #dfe2ea; }
+  .rows dd.name { font-size: 17px; font-weight: 700; color: #fff; }
+  .rows dd a { color: var(--teal-hi); transition: color 0.3s; }
+  .rows dd a:hover { color: #a9e6f2; }
+  .dot { display: inline-block; width: 7px; height: 7px; margin-right: 9px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 10px rgba(34, 197, 94, 0.7); vertical-align: 1px; }
+
+  .profile .label { display: block; margin-bottom: 22px; }
+
+  .cv {
+    display: block;
+    margin-top: 24px;
+    padding: 15px;
+    text-align: center;
+    border-radius: 4px;
+    border: 1px solid #f4efe4;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #0d1a33;
+    background: #f4efe4;
+    transition: background 0.4s, border-color 0.4s, color 0.4s;
+  }
+  .cv:hover { background: #ffffff; border-color: #58c3d8; color: #0d1a33; }
+
+  .intro-card { margin-bottom: 24px; padding: 48px 36px 44px; }
+  .intro-card .lead { margin-top: 18px; max-width: 26em; font-family: "Cormorant Garamond", Georgia, serif; font-size: clamp(28px, 3.4vw, 44px); font-weight: 400; line-height: 1.15; letter-spacing: -0.005em; color: #fff; }
+  .intro-card .sub { margin-top: 18px; max-width: 46em; font-size: 16px; line-height: 1.7; color: #b4bccb; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24px; }
+  .pair .card { padding: 48px 36px 44px; }
+  .pair .rows { margin-top: 18px; }
+  .pair .rows > div { padding: 16px 0; }
+  .pair .rows > div + div { border-top: 1px solid rgba(255, 255, 255, 0.075); }
+
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.9s cubic-bezier(.2, .7, .2, 1), transform 0.9s cubic-bezier(.2, .7, .2, 1); }
+  .reveal.in { opacity: 1; transform: none; }
+
+  @media (max-width: 960px) {
+    .pair { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 720px) {
+    main { padding: 110px 14px 60px; }
+    .card, .pair .card { padding: 34px 22px 34px; }
+    .rows > div { grid-template-columns: 88px 1fr; }
+  }
+
+  @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
 </style>
 </head>
 <body>
 
-<div id="page-wipe" style="position:fixed;inset:0;z-index:9999;background:#050508;transform:translateX(100%);pointer-events:none;transition:transform 0.42s cubic-bezier(0.76,0,0.24,1);"></div>
-<!-- Nav -->
-<nav id="about-nav">
-  <a href="/index.html" class="sg-logo" style="display:flex;align-items:center;font-family:'Syne',sans-serif;font-weight:800;font-size:15px;line-height:1;color:#ededf0;text-decoration:none;letter-spacing:-.01em;opacity:.9;">SG</a>
-  <div class="nav-sep" style="width:1px;height:14px;background:rgba(255,255,255,.1);"></div>
-  <a class="nav-link" href="/index.html">Work</a>
-  <a class="nav-link" href="/case-studies.html">Case Studies</a>
-  <a class="nav-link" href="/play.html">Void Smoke</a>
-  <a class="nav-link" href="/about.html" style="color:#ededf0;">About</a>
-  <button id="hamburger" aria-label="Open menu"><svg width="18" height="14" viewBox="0 0 18 14" fill="none"><path d="M1 1h16M1 7h16M1 13h16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+<nav>
+  <a class="brand" href="index.html" aria-label="Shivam Gairola, home">
+    <svg class="logo" viewBox="6 6 52 52" aria-hidden="true">
+      <path class="la" d="M32 10A14 14 0 0 0 32 38Z"/>
+      <path class="lb" d="M32 26A14 14 0 0 1 32 54Z"/>
+    </svg>
+    <span>Shivam</span>
+  </a>
+  <div class="links" id="nav-links">
+    <a href="index.html#company">Company</a>
+    <a href="index.html#personal">Personal</a>
+    <div class="dd">
+      <button type="button" class="dd-btn" aria-haspopup="true" aria-expanded="false" aria-controls="dd-experiments">Experiments</button>
+      <ul class="dd-menu" id="dd-experiments">
+        <li><a href="experiments/void-smoke.html"><span class="dd-n">01</span><span><span class="dd-t">Void Smoke</span><span class="dd-d">Interactive fluid simulation</span></span></a></li>
+        <li><a href="experiments/underwater-swim.html"><span class="dd-n">02</span><span><span class="dd-t">Underwater Swim</span><span class="dd-d">Dive, drift and follow the school</span></span></a></li>
+      </ul>
+    </div>
+    <a href="about.html" aria-current="page">About</a>
+  </div>
+  <button type="button" class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><i></i><i></i></button>
 </nav>
 
-<div id="mob-menu">
-  <div id="mob-backdrop"></div>
-  <div id="mob-panel">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:52px;">
-      <span style="font-family:'Syne',sans-serif;font-weight:800;font-size:20px;color:#ededf0;">SG</span>
-      <button id="mob-close" style="background:none;border:1px solid rgba(255,255,255,0.1);color:rgba(237,237,240,0.4);width:34px;height:34px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;">&#x2715;</button>
-    </div>
-    <nav style="display:flex;flex-direction:column;">
-      <a href="/index.html" class="mob-link">Work</a>
-      <a href="/case-studies.html" class="mob-link">Case Studies</a>
-      <a href="/play.html" class="mob-link">Void Smoke</a>
-      <a href="/about.html" class="mob-link" style="color:#ededf0;">About</a>
-    </nav>
-    <div style="margin-top:auto;padding-top:32px;display:flex;flex-direction:column;gap:8px;">
-      <p style="font-family:'Syne',sans-serif;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:rgba(237,237,240,0.22);margin-bottom:4px;">Product Designer &middot; Delhi</p>
-      <a href="mailto:sgairola7@gmail.com" style="font-family:'Syne',sans-serif;font-size:13px;color:rgba(237,237,240,0.38);text-decoration:none;">sgairola7@gmail.com</a>
-      <a href="https://www.linkedin.com/in/shivam-gairola" target="_blank" style="font-family:'Syne',sans-serif;font-size:13px;color:rgba(237,237,240,0.38);text-decoration:none;">LinkedIn &#x2197;</a>
-    </div>
+<main>
+
+  <section class="card intro-card reveal" aria-label="Summary">
+    <span class="label u">Summary</span>
+    <p class="lead">I'm a Product Design Lead who turns complex, busy software into interfaces people find calm and easy to use, from the first idea to the shipped screen.</p>
+    <p class="sub">At Optimum Output I design The BPR, a visual SOP platform, and the AI agents that work inside it: onboarding emails, sign-offs and SOP health checks. Outside work I build the tools I wish existed, from a movie picker to an AI meeting debrief, a creator toolkit and a sports-partner app.</p>
+  </section>
+
+  <section class="card profile reveal" aria-label="Profile">
+    <span class="label">Profile</span>
+    <dl class="rows">
+      <div><dt>Name</dt><dd class="name">Shivam Gairola</dd></div>
+      <div><dt>Loc</dt><dd>Delhi, India</dd></div>
+      <div><dt>Role</dt><dd>Product Design Lead</dd></div>
+      <div><dt>Mail</dt><dd><a href="mailto:sgairola7@gmail.com">sgairola7@gmail.com</a></dd></div>
+      <div><dt>Phone</dt><dd>+91 95407 51091</dd></div>
+      <div><dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/shivam-gairola-9159921aa/" target="_blank" rel="noopener noreferrer">linkedin.com/in/shivam-gairola-9159921aa</a></dd></div>
+      <div><dt>Status</dt><dd><span class="dot"></span>Open to roles</dd></div>
+    </dl>
+    <a class="cv" href="Shivam-Gairola-CV.pdf" download="Shivam-Gairola-CV.pdf">Download CV</a>
+  </section>
+
+  <div class="pair">
+    <section class="card reveal" aria-label="Experience">
+      <span class="label u">Experience</span>
+      <dl class="rows">
+        <div><dt>Years</dt><dd>5+</dd></div>
+        <div><dt>Type</dt><dd>Product Design Lead at SaaS</dd></div>
+        <div><dt>Shipped</dt><dd>The BPR and its three AI agents, two company websites, and four personal projects. Across web and mobile, from first idea to production.</dd></div>
+      </dl>
+    </section>
+
+    <section class="card reveal" aria-label="Craft">
+      <span class="label u">Craft</span>
+      <dl class="rows">
+        <div><dt>Design</dt><dd>Figma, Photoshop, After Effects, Premiere Pro</dd></div>
+        <div><dt>Build</dt><dd>HTML, CSS, JS, Webflow, AI-assisted prototyping &amp; functional UI</dd></div>
+        <div><dt>Process</dt><dd>End-to-end: from early flows and system design through to handoff-ready components</dd></div>
+      </dl>
+    </section>
   </div>
-</div>
 
-<!-- Background -->
-<div style="position:fixed;inset:0;z-index:0;pointer-events:none;">
-  <div style="position:absolute;top:-20%;left:50%;width:900px;height:600px;background:radial-gradient(ellipse,rgba(37,99,235,.16) 0%,transparent 70%);animation:orbDrift 10s ease-in-out infinite;"></div>
-  <div style="position:absolute;bottom:-15%;right:-10%;width:600px;height:600px;background:radial-gradient(ellipse,rgba(37,99,235,.09) 0%,transparent 70%);animation:orbDrift2 14s ease-in-out infinite;"></div>
-  <div style="position:absolute;top:40%;left:-10%;width:400px;height:400px;background:radial-gradient(ellipse,rgba(67,56,202,.08) 0%,transparent 70%);animation:orbDrift2 18s ease-in-out infinite reverse;"></div>
-</div>
+</main>
 
-<!-- Page -->
-<div style="position:relative;z-index:10;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:120px 5vw 80px;">
-  <div style="display:grid;grid-template-columns:1fr;gap:20px;width:100%;max-width:1100px;">
-
-    <!-- Profile card -->
-    <div class="bcard row-item" style="animation-delay:.4s;background:rgba(255,255,255,.02);padding:40px 48px;border-radius:12px;">
-      <div class="bc-b"></div>
-      <div class="profile-inner" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:40px;">
-        <div style="display:flex;flex-direction:column;gap:0;flex:1;min-width:280px;">
-          <span style="font-family:'Syne',sans-serif;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(237,237,240,.25);margin-bottom:20px;">Profile</span>
-          <div style="display:grid;grid-template-columns:80px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.05);">
-            <span style="font-family:'Syne',sans-serif;font-size:12px;color:rgba(237,237,240,.3);">NAME</span>
-            <span style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:#ededf0;">Shivam Gairola</span>
-          </div>
-          <div style="display:grid;grid-template-columns:80px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.05);">
-            <span style="font-family:'Syne',sans-serif;font-size:12px;color:rgba(237,237,240,.3);">LOC</span>
-            <span style="font-family:'Syne',sans-serif;font-size:14px;color:rgba(237,237,240,.7);">Delhi, India</span>
-          </div>
-          <div style="display:grid;grid-template-columns:80px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.05);">
-            <span style="font-family:'Syne',sans-serif;font-size:12px;color:rgba(237,237,240,.3);">ROLE</span>
-            <span style="font-family:'Syne',sans-serif;font-size:14px;color:rgba(237,237,240,.7);">Product Design Lead</span>
-          </div>
-          <div style="display:grid;grid-template-columns:80px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.05);">
-            <span style="font-family:'Syne',sans-serif;font-size:12px;color:rgba(237,237,240,.3);">MAIL</span>
-            <a href="mailto:sgairola7@gmail.com" style="font-family:'Syne',sans-serif;font-size:14px;color:rgba(96,165,250,.9);text-decoration:none;transition:color .2s;" onmouseenter="this.style.color='#ededf0'" onmouseleave="this.style.color='rgba(96,165,250,.9)'">sgairola7@gmail.com</a>
-          </div>
-          <div style="display:grid;grid-template-columns:80px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.05);">
-            <span style="font-family:'Syne',sans-serif;font-size:12px;color:rgba(237,237,240,.3);">PHONE</span>
-            <a href="tel:+919540751091" style="font-family:'Syne',sans-serif;font-size:14px;color:rgba(237,237,240,.7);text-decoration:none;">+91 95407 51091</a>
-          </div>
-          <div style="display:grid;grid-template-columns:80px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.05);">
-            <span style="font-family:'Syne',sans-serif;font-size:12px;color:rgba(237,237,240,.3);">LINKEDIN</span>
-            <a href="https://linkedin.com/in/shivam-gairola-9159921aa/" target="_blank" style="font-family:'Syne',sans-serif;font-size:14px;color:rgba(96,165,250,.9);text-decoration:none;transition:color .2s;" onmouseenter="this.style.color='#ededf0'" onmouseleave="this.style.color='rgba(96,165,250,.9)'">linkedin.com/in/shivam-gairola</a>
-          </div>
-          <div style="display:grid;grid-template-columns:80px 1fr;gap:12px;padding:12px 0;">
-            <span style="font-family:'Syne',sans-serif;font-size:12px;color:rgba(237,237,240,.3);">STATUS</span>
-            <div style="display:flex;align-items:center;gap:8px;">
-              <div style="width:6px;height:6px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px rgba(34,197,94,.8);"></div>
-              <span style="font-family:'Syne',sans-serif;font-size:14px;color:rgba(237,237,240,.7);">Open to roles</span>
-            </div>
-          </div>
-          <div style="padding-top:20px;display:flex;justify-content:center;">
-            <a href="/uploads/assets/CV_Shivam_Gairola.pdf" download class="cv-btn">Download CV</a>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Bottom row -->
-    <div class="about-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
-
-      <!-- Experience -->
-      <div class="bcard row-item" style="animation-delay:.55s;background:rgba(255,255,255,.02);padding:36px 32px;display:flex;flex-direction:column;gap:28px;border-radius:12px;">
-        <div class="bc-b"></div>
-        <div style="display:flex;flex-direction:column;gap:6px;">
-          <span style="font-family:'Syne',sans-serif;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(237,237,240,.25);">Experience</span>
-          <div style="width:24px;height:1px;background:rgba(37,99,235,.7);margin-top:4px;"></div>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:20px;flex:1;">
-          <div style="display:grid;grid-template-columns:80px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.05);">
-            <span style="font-family:'Syne',sans-serif;font-size:12px;color:rgba(237,237,240,.3);">YEARS</span>
-            <span style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:#ededf0;">5+</span>
-          </div>
-          <div style="display:grid;grid-template-columns:80px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.05);">
-            <span style="font-family:'Syne',sans-serif;font-size:12px;color:rgba(237,237,240,.3);">TYPE</span>
-            <span style="font-family:'Syne',sans-serif;font-size:14px;color:rgba(237,237,240,.7);">Product Design Lead at SaaS</span>
-          </div>
-          <div style="display:grid;grid-template-columns:80px 1fr;gap:12px;padding:12px 0;">
-            <span style="font-family:'Syne',sans-serif;font-size:12px;color:rgba(237,237,240,.3);">SHIPPED</span>
-            <span style="font-family:'Syne',sans-serif;font-size:14px;color:rgba(237,237,240,.7);line-height:1.7;">SOP platforms, industrial dashboards, AI-powered tools, internal productivity systems, pitch decks, client presentations, marketing emails, ad creatives, product videos. Across web and mobile, from concept to production.</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Craft -->
-      <div class="bcard row-item" style="animation-delay:.7s;background:rgba(255,255,255,.02);padding:36px 32px;display:flex;flex-direction:column;gap:28px;border-radius:12px;">
-        <div class="bc-b"></div>
-        <div style="display:flex;flex-direction:column;gap:6px;">
-          <span style="font-family:'Syne',sans-serif;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(237,237,240,.25);">Craft</span>
-          <div style="width:24px;height:1px;background:rgba(37,99,235,.7);margin-top:4px;"></div>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:0;">
-          <div style="display:grid;grid-template-columns:80px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.05);">
-            <span style="font-family:'Syne',sans-serif;font-size:12px;color:rgba(237,237,240,.3);">DESIGN</span>
-            <span style="font-family:'Syne',sans-serif;font-size:14px;color:rgba(237,237,240,.7);line-height:1.7;">Figma, Photoshop, After Effects, Premiere Pro</span>
-          </div>
-          <div style="display:grid;grid-template-columns:80px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.05);">
-            <span style="font-family:'Syne',sans-serif;font-size:12px;color:rgba(237,237,240,.3);">BUILD</span>
-            <span style="font-family:'Syne',sans-serif;font-size:14px;color:rgba(237,237,240,.7);line-height:1.7;">HTML, CSS, JS, Webflow, AI-assisted prototyping &amp; functional UI</span>
-          </div>
-          <div style="display:grid;grid-template-columns:80px 1fr;gap:12px;padding:12px 0;">
-            <span style="font-family:'Syne',sans-serif;font-size:12px;color:rgba(237,237,240,.3);">PROCESS</span>
-            <span style="font-family:'Syne',sans-serif;font-size:14px;color:rgba(237,237,240,.7);line-height:1.7;">End-to-end: from early flows and system design through to handoff-ready components</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
 <script>
-document.addEventListener('DOMContentLoaded', () => {
-    const wipe = document.getElementById('page-wipe');
-    if (wipe) {
-      wipe.style.transform = 'translateX(0)';
-      wipe.style.transition = 'none';
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        wipe.style.transition = 'transform 0.42s cubic-bezier(0.76,0,0.24,1)';
-        wipe.style.transform = 'translateX(100%)';
-      }));
-      document.addEventListener('click', (e) => {
-        const a = e.target.closest('a[href]');
-        if (!a) return;
-        const href = a.getAttribute('href');
-        if (!href || href.startsWith('#') || href.startsWith('mailto') || href.startsWith('http') || a.target === '_blank') return;
-        e.preventDefault();
-        wipe.style.transform = 'translateX(0)';
-        setTimeout(() => { window.location.href = href; }, 420);
-      });
-    }
+(() => {
+  const nav = document.querySelector('nav');
 
-    const canvas = document.getElementById('grid-canvas');
-    if (canvas) {
-      const ctx = canvas.getContext('2d');
-      const resize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; draw(); };
-      const draw = () => {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.strokeStyle = 'rgba(99,102,225,0.15)';
-        ctx.lineWidth = 0.5;
-        const gap = 60;
-        for (let x = 0; x < canvas.width; x += gap) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke(); }
-        for (let y = 0; y < canvas.height; y += gap) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); }
-      };
-      window.addEventListener('resize', resize);
-      resize();
-    }
+  document.querySelectorAll('.dd').forEach((dd) => {
+    const btn = dd.querySelector('.dd-btn');
+    const setOpen = (open) => { dd.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open)); };
+    btn.addEventListener('click', (e) => { e.stopPropagation(); setOpen(!dd.classList.contains('open')); });
+    document.addEventListener('click', (e) => { if (!dd.contains(e.target)) setOpen(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+  });
 
-    const mobMenu=document.getElementById('mob-menu'),mobClose=document.getElementById('mob-close'),mobBd=document.getElementById('mob-backdrop'),hbg=document.getElementById('hamburger');
-    const openM=()=>mobMenu.classList.add('open'),closeM=()=>mobMenu.classList.remove('open');
-    if(hbg)hbg.addEventListener('click',openM);
-    if(mobClose)mobClose.addEventListener('click',closeM);
-    if(mobBd)mobBd.addEventListener('click',closeM);
-    document.querySelectorAll('.mob-link').forEach(l=>l.addEventListener('click',closeM));
-    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mobMenu&&mobMenu.classList.contains('open'))closeM();});
-});
+  const burger = nav.querySelector('.burger');
+  const setMenu = (open) => {
+    nav.classList.toggle('menu-open', open);
+    burger.setAttribute('aria-expanded', String(open));
+    burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    document.body.style.overflow = open ? 'hidden' : '';
+  };
+  burger.addEventListener('click', () => setMenu(!nav.classList.contains('menu-open')));
+  nav.querySelectorAll('.links a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+  window.addEventListener('resize', () => { if (window.innerWidth > 860) setMenu(false); });
+
+  const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 40);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.reveal').forEach((el, i) => { el.style.transitionDelay = `${i * 0.08}s`; io.observe(el); });
+})();
 </script>
 </body>
 </html>

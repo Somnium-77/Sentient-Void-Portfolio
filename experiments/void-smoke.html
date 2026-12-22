@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Void Smoke · Shivam Gairola</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Space+Grotesk:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #050508; }
+  body { font-family: "Space Grotesk", system-ui, sans-serif; color: #e6eefb; -webkit-font-smoothing: antialiased; }
+  canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
+  a { color: inherit; text-decoration: none; }
+  ul { list-style: none; }
+
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 28px 10vw;
+    background: transparent;
+    border-bottom: 1px solid transparent;
+  }
+
+  .brand { display: inline-flex; align-items: center; gap: 12px; font-family: "Orbitron", system-ui, sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #fff; }
+  .logo { flex: none; width: 32px; height: 32px; }
+  .logo .la { fill: #58c3d8; }
+  .logo .lb { fill: #f0a850; }
+
+  .links { display: flex; align-items: center; gap: clamp(22px, 3vw, 40px); }
+  .links > a, .dd-btn { font: inherit; font-size: 13px; font-weight: 300; line-height: inherit; letter-spacing: 0.08em; color: #7d8aa0; background: none; border: 0; padding: 0; cursor: pointer; transition: color 0.4s; }
+  .links > a:hover, .dd-btn:hover, .dd.open .dd-btn, .dd-btn.on { color: #e6eefb; }
+
+  .dd { position: relative; display: flex; align-items: center; }
+
+  .dd-menu {
+    position: absolute;
+    top: calc(100% + 22px);
+    right: -18px;
+    width: 292px;
+    padding: 8px;
+    list-style: none;
+    border-radius: 18px;
+    background: linear-gradient(160deg, rgba(22, 24, 52, 0.72), rgba(8, 8, 24, 0.82));
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px) scale(0.98);
+    transform-origin: top right;
+    transition: opacity 0.35s cubic-bezier(.2,.7,.2,1), transform 0.4s cubic-bezier(.2,.7,.2,1), visibility 0.35s;
+  }
+
+  .dd-menu::before { content: ""; position: absolute; left: 0; right: 0; top: -24px; height: 24px; }
+  .dd-menu::after {
+    content: "";
+    position: absolute;
+    top: -6px;
+    right: 44px;
+    width: 11px;
+    height: 11px;
+    background: rgba(22, 24, 52, 0.9);
+    border-left: 1px solid rgba(255, 255, 255, 0.14);
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    transform: rotate(45deg);
+  }
+
+  .dd.open .dd-menu, .dd:hover .dd-menu, .dd:focus-within .dd-menu { opacity: 1; visibility: visible; transform: none; }
+
+  .dd-menu a {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    column-gap: 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    color: #e6eefb;
+    transition: background 0.3s cubic-bezier(.2,.7,.2,1);
+  }
+
+  .dd-menu a::after { display: none; }
+  .dd-menu a:hover, .dd-menu a:focus-visible { background: rgba(255, 255, 255, 0.07); color: #ffffff; outline: none; }
+
+  .dd-n {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: #58c3d8;
+    background: rgba(88, 195, 216, 0.1);
+    border: 1px solid rgba(88, 195, 216, 0.28);
+  }
+
+  .dd-t { display: block; font-size: 14px; font-weight: 500; letter-spacing: 0.04em; }
+  .dd-d { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 300; letter-spacing: 0.02em; color: #8a97ad; }
+  .dd-go { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; opacity: 0; transform: translateX(-6px); transition: opacity 0.3s, transform 0.3s cubic-bezier(.2,.7,.2,1); }
+  .dd-menu a:hover .dd-go, .dd-menu a:focus-visible .dd-go { opacity: 0.8; transform: none; }
+
+
+  .hint { position: fixed; left: 0; right: 0; bottom: 28px; z-index: 5; text-align: center; font-size: 11px; font-weight: 300; letter-spacing: 0.3em; text-transform: uppercase; color: rgba(125, 138, 160, 0.7); pointer-events: none; }
+
+  /* ---------- nav: contrast + mobile menu ---------- */
+  .burger { display: none; }
+  .brand { white-space: nowrap; position: relative; z-index: 12; }
+
+  @media (max-width: 860px) { nav .dd { display: none; } }
+
+  @media (max-width: 860px) {
+    nav, nav.scrolled { padding-left: 6vw; padding-right: 6vw; }
+    nav.scrolled { padding-top: 12px; padding-bottom: 12px; }
+
+    .burger {
+      position: relative;
+      z-index: 12;
+      display: inline-flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      width: 40px; height: 40px;
+      padding: 0 9px;
+      border: 0;
+      background: none;
+      color: #e6eefb;
+      cursor: pointer;
+    }
+    nav.on-light .burger { color: #0d1a33; }
+    .burger i { display: block; height: 1.5px; background: currentColor; transition: transform 0.4s, opacity 0.3s; }
+    nav.menu-open .burger { color: #ffffff; }
+    nav.menu-open .brand span { color: #ffffff; }
+    nav.menu-open .burger i:first-child { transform: translateY(3.75px) rotate(45deg); }
+    nav.menu-open .burger i:last-child { transform: translateY(-3.75px) rotate(-45deg); }
+    nav.menu-open, nav.menu-open.scrolled { backdrop-filter: none; -webkit-backdrop-filter: none; background: transparent; border-bottom-color: transparent; }
+
+    nav .links {
+      --ink: #e6eefb;
+      --muted: #e6eefb;
+      position: fixed;
+      inset: 0;
+      z-index: 11;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 4px;
+      padding: 0 10vw;
+      overflow-y: auto;
+      background: rgba(5, 5, 16, 0.95);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.4s, visibility 0.4s;
+    }
+    nav .links.reveal { animation: none; filter: none; transform: none; }
+    nav > div.reveal:first-child { position: relative; z-index: 12; }
+    nav.menu-open .links { opacity: 1; visibility: visible; }
+
+    nav .links > a, nav .links .dd-btn { padding: 8px 0; font-size: clamp(28px, 8vw, 40px); font-weight: 300; letter-spacing: 0.02em; color: #e6eefb; }
+    nav .links > a::after { display: none; }
+    .dd { display: block; width: 100%; }
+    .dd-btn { pointer-events: none; opacity: 0.55; font-size: clamp(14px, 4vw, 16px) !important; letter-spacing: 0.3em !important; text-transform: uppercase; }
+    .dd-menu {
+      position: static;
+      width: auto;
+      margin-top: 6px;
+      padding: 0;
+      border: 0;
+      background: none;
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+    }
+    .dd-menu::before, .dd-menu::after { display: none; }
+    .dd-menu a { padding: 10px 0; }
+    .dd-menu a:hover { background: none; }
+    .dd-go { display: none; }
+  }
+
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="brand" href="../index.html" aria-label="Shivam Gairola, home">
+    <svg class="logo" viewBox="6 6 52 52" aria-hidden="true">
+      <path class="la" d="M32 10A14 14 0 0 0 32 38Z"/>
+      <path class="lb" d="M32 26A14 14 0 0 1 32 54Z"/>
+    </svg>
+    <span>Shivam</span>
+  </a>
+  <div class="links" id="nav-links">
+    <a href="../index.html#company">Company</a>
+    <a href="../index.html#personal">Personal</a>
+    <div class="dd">
+      <button type="button" class="dd-btn on" aria-haspopup="true" aria-expanded="false" aria-controls="dd-experiments">Experiments</button>
+      <ul class="dd-menu" id="dd-experiments">
+        <li><a href="void-smoke.html" aria-current="page"><span class="dd-n">01</span><span><span class="dd-t">Void Smoke</span><span class="dd-d">Interactive fluid simulation</span></span></a></li>
+        <li><a href="underwater-swim.html"><span class="dd-n">02</span><span><span class="dd-t">Underwater Swim</span><span class="dd-d">Dive, drift and follow the school</span></span></a></li>
+      </ul>
+    </div>
+    <a href="../about.html">About</a>
+  </div>
+  <button type="button" class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><i></i><i></i></button>
+</nav>
+
+<canvas id="c"></canvas>
+<p class="hint">Move your cursor</p>
+
+<script>
+document.querySelectorAll('.dd').forEach((dd) => {
+  const btn = dd.querySelector('.dd-btn');
+  const setOpen = (open) => { dd.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open)); };
+  btn.addEventListener('click', (e) => { e.stopPropagation(); setOpen(!dd.classList.contains('open')); });
+  document.addEventListener('click', (e) => { if (!dd.contains(e.target)) setOpen(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { setOpen(false); btn.focus(); } });
+});
+
+// ── Fluid sim ──
+const canvas = document.getElementById('c');
+canvas.width  = window.innerWidth;
+canvas.height = window.innerHeight;
+window.addEventListener('resize', () => { canvas.width=window.innerWidth; canvas.height=window.innerHeight; init(); });
+
+const gl = canvas.getContext('webgl',{alpha:false,depth:false,antialias:false});
+gl.getExtension('OES_texture_float');
+gl.getExtension('OES_texture_float_linear');
+gl.getExtension('OES_texture_half_float');
+gl.getExtension('OES_texture_half_float_linear');
+
+// Prefer float, fallback half-float, fallback ubyte
+function bestType() {
+  const f=gl.getExtension('OES_texture_float');
+  if(f) return gl.FLOAT;
+  const h=gl.getExtension('OES_texture_half_float');
+  if(h) return h.HALF_FLOAT_OES;
+  return gl.UNSIGNED_BYTE;
+}
+const FTYPE = bestType();
+
+function mkProg(vSrc, fSrc) {
+  const mk=(t,s)=>{const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);return sh;};
+  const p=gl.createProgram();
+  gl.attachShader(p,mk(gl.VERTEX_SHADER,vSrc));
+  gl.attachShader(p,mk(gl.FRAGMENT_SHADER,fSrc));
+  gl.linkProgram(p);
+  p.u=n=>gl.getUniformLocation(p,n);
+  return p;
+}
+
+const VERT = `attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0,1);}`;
+
+// Advect: velocity in UV/s — just p = uv - dt*vel
+const ADV = mkProg(VERT,`precision highp float;
+uniform sampler2D uVel,uSrc;uniform float uDt,uDiss;varying vec2 v;
+void main(){vec2 p=v-uDt*texture2D(uVel,v).xy;gl_FragColor=uDiss*texture2D(uSrc,clamp(p,0.,1.));}`);
+
+// Divergence
+const DIV = mkProg(VERT,`precision highp float;
+uniform sampler2D uVel;uniform vec2 uTx;varying vec2 v;
+void main(){float l=texture2D(uVel,v-vec2(uTx.x,0)).x,r=texture2D(uVel,v+vec2(uTx.x,0)).x,b=texture2D(uVel,v-vec2(0,uTx.y)).y,t=texture2D(uVel,v+vec2(0,uTx.y)).y;gl_FragColor=vec4((r-l+t-b)*.5,0,0,1);}`);
+
+// Pressure (Jacobi)
+const PRS = mkProg(VERT,`precision highp float;
+uniform sampler2D uP,uD;uniform vec2 uTx;varying vec2 v;
+void main(){float l=texture2D(uP,v-vec2(uTx.x,0)).x,r=texture2D(uP,v+vec2(uTx.x,0)).x,b=texture2D(uP,v-vec2(0,uTx.y)).x,t=texture2D(uP,v+vec2(0,uTx.y)).x,d=texture2D(uD,v).x;gl_FragColor=vec4((l+r+b+t-d)*.25,0,0,1);}`);
+
+// Gradient subtract
+const GRD = mkProg(VERT,`precision highp float;
+uniform sampler2D uVel,uP;uniform vec2 uTx;varying vec2 v;
+void main(){float l=texture2D(uP,v-vec2(uTx.x,0)).x,r=texture2D(uP,v+vec2(uTx.x,0)).x,b=texture2D(uP,v-vec2(0,uTx.y)).x,t=texture2D(uP,v+vec2(0,uTx.y)).x;vec2 u=texture2D(uVel,v).xy;gl_FragColor=vec4(u-vec2(r-l,t-b)*.5,0,1);}`);
+
+// Splat: inject color at UV point
+const SPL = mkProg(VERT,`precision highp float;
+uniform sampler2D uT;uniform vec2 uPt;uniform vec3 uC;uniform float uR,uAsp;varying vec2 v;
+void main(){vec2 d=(v-uPt);d.x*=uAsp;float s=exp(-dot(d,d)/uR);gl_FragColor=vec4(texture2D(uT,v).xyz+s*uC,1);}`);
+
+// Display with chromatic aberration
+const DSP = mkProg(VERT,`precision highp float;
+uniform sampler2D uD;uniform vec2 uRes;varying vec2 v;
+void main(){
+  vec2 center=v-0.5;
+  float dist=length(center);
+  float ca=0.003*dist;
+  vec2 dir=normalize(center+vec2(0.001));
+  float r=texture2D(uD,v+dir*ca*1.0).x;
+  float g=texture2D(uD,v).y;
+  float b=texture2D(uD,v-dir*ca*0.8).z;
+  vec3 c=max(vec3(r,g,b),vec3(0));
+  float lum=dot(c,vec3(.333));
+  vec3 bg=vec3(.020,.020,.031);
+  gl_FragColor=vec4(mix(bg,c,clamp(lum*2.5,0.,1.)),1);
+}`);
+
+// Quad buffer
+const qb=gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER,qb);
+gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+
+function bindA(p){gl.bindBuffer(gl.ARRAY_BUFFER,qb);const l=gl.getAttribLocation(p,'a');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);}
+function bindT(t,u,p,n){gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(p.u(n),u);}
+function mkFBO(w,h){
+  const t=gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D,t);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,FTYPE,null);
+  const fb=gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);
+  return{t,fb,w,h};
+}
+function dbl(w,h){let a=mkFBO(w,h),b=mkFBO(w,h);return{get r(){return a;},get w(){return b;},swap(){[a,b]=[b,a];}};}
+function go(fbo){gl.bindFramebuffer(gl.FRAMEBUFFER,fbo?fbo.fb:null);gl.viewport(0,0,fbo?fbo.w:canvas.width,fbo?fbo.h:canvas.height);}
+function draw(p,dst){bindA(p);go(dst);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
+
+const RES=256;
+let V,D,Dv,P;
+function init(){
+  const ar=canvas.width/canvas.height;
+  const vw=Math.round(RES*Math.max(ar,1)), vh=Math.round(RES*Math.max(1/ar,1));
+  const dw=canvas.width>>1, dh=canvas.height>>1;
+  V=dbl(vw,vh); D=dbl(dw,dh); Dv=mkFBO(vw,vh); P=dbl(vw,vh);
+}
+init();
+
+function advect(src,dt,diss){
+  gl.useProgram(ADV);
+  bindT(V.r.t,0,ADV,'uVel'); bindT(src.r.t,1,ADV,'uSrc');
+  gl.uniform1f(ADV.u('uDt'),dt); gl.uniform1f(ADV.u('uDiss'),diss);
+  draw(ADV,src.w); src.swap();
+}
+
+function splat(fbo,ux,uy,cx,cy,cz,r){
+  gl.useProgram(SPL);
+  bindT(fbo.r.t,0,SPL,'uT');
+  gl.uniform2f(SPL.u('uPt'),ux,uy);
+  gl.uniform3f(SPL.u('uC'),cx,cy,cz);
+  gl.uniform1f(SPL.u('uR'),r);
+  gl.uniform1f(SPL.u('uAsp'),fbo.r.w/fbo.r.h);
+  draw(SPL,fbo.w); fbo.swap();
+}
+
+function step(dt){
+  // Advect vel with itself
+  advect(V,dt,0.985);
+  // Advect dye
+  gl.useProgram(ADV);
+  bindT(V.r.t,0,ADV,'uVel'); bindT(D.r.t,1,ADV,'uSrc');
+  gl.uniform1f(ADV.u('uDt'),dt); gl.uniform1f(ADV.u('uDiss'),0.982);
+  draw(ADV,D.w); D.swap();
+
+  // Divergence
+  gl.useProgram(DIV);
+  bindT(V.r.t,0,DIV,'uVel');
+  gl.uniform2f(DIV.u('uTx'),1/V.r.w,1/V.r.h);
+  draw(DIV,Dv);
+
+  // Pressure solve
+  for(let i=0;i<25;i++){
+    gl.useProgram(PRS);
+    bindT(P.r.t,0,PRS,'uP'); bindT(Dv.t,1,PRS,'uD');
+    gl.uniform2f(PRS.u('uTx'),1/V.r.w,1/V.r.h);
+    draw(PRS,P.w); P.swap();
+  }
+
+  // Gradient subtract
+  gl.useProgram(GRD);
+  bindT(V.r.t,0,GRD,'uVel'); bindT(P.r.t,1,GRD,'uP');
+  gl.uniform2f(GRD.u('uTx'),1/V.r.w,1/V.r.h);
+  draw(GRD,V.w); V.swap();
+}
+
+// Mouse in UV coords
+let mx=.5,my=.5,pmx=.5,pmy=.5,moved=false;
+function onM(cx,cy){pmx=mx;pmy=my;mx=cx/canvas.width;my=1-cy/canvas.height;moved=true;}
+window.addEventListener('mousemove',e=>onM(e.clientX,e.clientY));
+window.addEventListener('touchmove',e=>{e.preventDefault();onM(e.touches[0].clientX,e.touches[0].clientY);},{passive:false});
+
+let lastT=0;
+function frame(t){
+  requestAnimationFrame(frame);
+  const dt=Math.min((t-lastT)/1000,.033);lastT=t;
+
+  if(moved){
+    // Velocity in UV/s
+    const vx=(mx-pmx)/dt*.5, vy=(my-pmy)/dt*.5;
+    splat(V,mx,my,vx,vy,0,.001);
+    const spd=Math.sqrt(vx*vx+vy*vy);
+    const br=Math.min(.3+spd*.0015,1.4);
+    const ht=Date.now()*.00025;
+    // Orb palette: darkBase → indigoGlow → tealGlow → rimColor (blue-violet)
+    const t01=(Math.sin(ht)*0.5+0.5);
+    const t02=(Math.sin(ht*0.7+1.2)*0.5+0.5);
+    // Lerp between indigo(0.263,0.220,0.792) and teal(0.051,0.431,0.494) with rim(0.25,0.20,0.75)
+    const rr=(0.051+(0.263-0.051)*t01+(0.25-0.051)*t02*0.4)*br*1.8;
+    const gg=(0.431+(0.220-0.431)*t01+(0.20-0.431)*t02*0.4)*br*1.8;
+    const bb=(0.494+(0.792-0.494)*t01+(0.75-0.494)*t02*0.4)*br*1.8;
+    splat(D,mx,my,rr,gg,bb,.0012);
+    moved=false;
+  }
+
+  step(dt);
+
+  gl.useProgram(DSP);
+  bindT(D.r.t,0,DSP,'uD');
+  draw(DSP,null);
+}
+requestAnimationFrame(frame);
+
+/* ---------- mobile menu ---------- */
+(() => {
+  const nav = document.querySelector('nav');
+  const burger = nav.querySelector('.burger');
+  const set = (open) => {
+    nav.classList.toggle('menu-open', open);
+    burger.setAttribute('aria-expanded', String(open));
+    burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    document.body.style.overflow = open ? 'hidden' : '';
+  };
+  burger.addEventListener('click', () => set(!nav.classList.contains('menu-open')));
+  nav.querySelectorAll('.links a').forEach((a) => a.addEventListener('click', () => set(false)));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+  window.addEventListener('resize', () => { if (window.innerWidth > 860) set(false); });
+})();
+</script>
+</body>
+</html>
